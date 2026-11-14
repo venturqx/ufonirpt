@@ -7,23 +7,18 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,12 +26,8 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -81,7 +72,7 @@ private fun richText(text: String, accent: Color): AnnotatedString = buildAnnota
         val preceding = text.substring(last, match.range.first)
         append(if (emph == null) preceding.trimEnd() else preceding)
         if (emph != null) {
-            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = accent)) {
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                 append(emph.value)
             }
         } else {
@@ -115,8 +106,6 @@ fun ManifestoScreen() {
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp)
         ) {
-            DisclaimerBanner()
-
             HeroHeader()
 
             ManifestoSection(number = 1, title = stringResource(R.string.manifesto_s1_title)) {
@@ -171,70 +160,50 @@ fun ManifestoScreen() {
 
             TournesolProjectCard()
 
-            WantToHelpCard()
+            WantToHelpSection()
 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ToGoFurtherSection()
                 NotesSection()
             }
 
-            Spacer(Modifier.height(8.dp))
+            DisclaimerFooter()
         }
     }
 }
 
 @Composable
-private fun DisclaimerBanner() {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+private fun DisclaimerFooter() {
+    Text(
+        text = stringResource(R.string.manifesto_disclaimer),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
-            Icon(
-                Icons.Outlined.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(Modifier.width(10.dp))
-            Text(
-                text = stringResource(R.string.manifesto_disclaimer),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
+    )
 }
 
 @Composable
 private fun HeroHeader() {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Image(
             painter = painterResource(R.drawable.logo_small),
             contentDescription = null,
-            modifier = Modifier.size(64.dp)
+            modifier = Modifier.size(48.dp)
         )
-        Spacer(Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.manifesto_hero_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.manifesto_hero_body),
             style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -250,66 +219,54 @@ private fun ManifestoSection(
     title: String,
     content: @Composable () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(32.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
-            ) {
-                Text(
-                    text = number.toString(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-            Spacer(Modifier.width(14.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row {
+            Text(
+                text = number.toString(),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.alignByBaseline()
+            )
+            Spacer(Modifier.width(12.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .alignByBaseline()
             )
         }
-        content()
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            content()
+        }
     }
 }
 
 @Composable
 private fun Paragraph(text: String) {
     Text(
-        text = richText(text, MaterialTheme.colorScheme.primary),
-        style = MaterialTheme.typography.bodyLarge,
+        text = richText(text, MaterialTheme.colorScheme.onSurfaceVariant),
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurface
     )
 }
 
 @Composable
 private fun BulletItem(title: String, detail: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .padding(start = 4.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .width(3.dp)
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp))
+    Row {
+        Text(
+            text = "•",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.width(20.dp)
         )
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 14.dp, top = 2.dp, bottom = 2.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -325,39 +282,23 @@ private fun BulletItem(title: String, detail: String) {
 @Composable
 private fun TournesolProjectCard() {
     val uriHandler = LocalUriHandler.current
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-    ) {
+    OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(
-                    painter = painterResource(R.drawable.logo_small),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.manifesto_tournesol_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
             Text(
-                text = buildAnnotatedString {
-                    append(stringResource(R.string.manifesto_tournesol_body_prefix))
-                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("tournesol.app") }
-                    append(stringResource(R.string.manifesto_tournesol_body_suffix))
-                },
-                style = MaterialTheme.typography.bodyLarge
+                text = stringResource(R.string.manifesto_tournesol_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = stringResource(R.string.manifesto_tournesol_body_prefix) +
+                    "tournesol.app" +
+                    stringResource(R.string.manifesto_tournesol_body_suffix),
+                style = MaterialTheme.typography.bodyMedium
             )
             Text(
                 text = stringResource(R.string.manifesto_tournesol_body2),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Button(
                 onClick = { uriHandler.openUri("https://tournesol.app") },
@@ -376,84 +317,62 @@ private fun TournesolProjectCard() {
 }
 
 @Composable
-private fun WantToHelpCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+private fun WantToHelpSection() {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(
+            text = stringResource(R.string.manifesto_help_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
         )
-    ) {
-        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.FavoriteBorder,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.manifesto_help_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            HelpItem(
-                stringResource(R.string.manifesto_help_1min_title),
-                AnnotatedString(stringResource(R.string.manifesto_help_1min_detail))
+        HelpItem(
+            stringResource(R.string.manifesto_help_1min_title),
+            AnnotatedString(stringResource(R.string.manifesto_help_1min_detail))
+        )
+        HelpItem(
+            stringResource(R.string.manifesto_help_2min_title),
+            AnnotatedString(stringResource(R.string.manifesto_help_2min_detail))
+        )
+        HelpItem(
+            stringResource(R.string.manifesto_help_5min_title),
+            AnnotatedString(stringResource(R.string.manifesto_help_5min_detail))
+        )
+        HelpItem(
+            stringResource(R.string.manifesto_help_regular_title),
+            AnnotatedString(stringResource(R.string.manifesto_help_regular_detail))
+        )
+        val linkStyle = TextLinkStyles(
+            SpanStyle(
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+                textDecoration = TextDecoration.Underline
             )
-            HelpItem(
-                stringResource(R.string.manifesto_help_2min_title),
-                AnnotatedString(stringResource(R.string.manifesto_help_2min_detail))
-            )
-            HelpItem(
-                stringResource(R.string.manifesto_help_5min_title),
-                AnnotatedString(stringResource(R.string.manifesto_help_5min_detail))
-            )
-            HelpItem(
-                stringResource(R.string.manifesto_help_regular_title),
-                AnnotatedString(stringResource(R.string.manifesto_help_regular_detail))
-            )
-            val linkStyle = TextLinkStyles(
-                SpanStyle(
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold,
-                    textDecoration = TextDecoration.Underline
-                )
-            )
-            HelpItem(
-                stringResource(R.string.manifesto_help_more_title),
-                buildAnnotatedString {
-                    append(stringResource(R.string.manifesto_help_more_prefix))
-                    withLink(LinkAnnotation.Url("https://tournesol.app/actions", linkStyle)) {
-                        append("tournesol.app/actions")
-                    }
+        )
+        HelpItem(
+            stringResource(R.string.manifesto_help_more_title),
+            buildAnnotatedString {
+                append(stringResource(R.string.manifesto_help_more_prefix))
+                withLink(LinkAnnotation.Url("https://tournesol.app/actions", linkStyle)) {
+                    append("tournesol.app/actions")
                 }
-            )
-        }
+            }
+        )
     }
 }
 
 @Composable
 private fun HelpItem(time: String, description: AnnotatedString) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-        ) {
-            Text(
-                text = time,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-            )
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = time,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

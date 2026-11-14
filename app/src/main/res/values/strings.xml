@@ -1090,9 +1090,9 @@
     <string name="unsupported_content_in_country">This content is not available for the currently selected content country.\n\nChange your selection from \"Settings > Content > Default content country\".</string>
 
     <!-- Manifesto screen -->
-    <string name="manifesto_disclaimer">Ufonirpt is not affiliated with NewPipe nor tournesol.app.</string>
-    <string name="manifesto_hero_title">Tournesol: why? how?</string>
-    <string name="manifesto_hero_body">Today, the content we consume on major platforms is chosen by mechanisms called \'recommendation algorithms\' or \'recommendation AIs\'.</string>
+    <string name="manifesto_disclaimer">Ufonirpt is not affiliated with NewPipe.</string>
+    <string name="manifesto_hero_title">Ufonirpt</string>
+    <string name="manifesto_hero_body">This app uses the Tournesol recommendation algorithm. This project is not affiliated with tournesol.app, but Tournesol has a manifesto: Today, the content we consume on major platforms is chosen by mechanisms called \'recommendation algorithms\' or \'recommendation AIs\'.</string>
 
     <string name="manifesto_s1_title">Recommendation AIs weaken our democracies</string>
     <string name="manifesto_s1_p1">Our democratic functioning depends on information exchanges that now often take place on digital platforms, and are therefore organized by these recommendation AIs. However, numerous scientific studies show that these recommendation AIs harm the public interest: **unprecedented degradation of mental health** among young people [1], **polarization** of public discourse [2], **election manipulation** [3], disinformation [4], contribution to **genocides** [5].</string>
@@ -1103,22 +1103,22 @@
     <string name="manifesto_s2_p1">We advocate regulating these digital spaces and their recommendation AIs, like other high-risk industries (aviation, pharmaceutical, or agri-food).</string>
     <string name="manifesto_s2_p2">We demand that **existing laws be effectively enforced**, and that digital spaces cease to be lawless zones. Europe has established several laws and regulations aimed at regulating digital platforms (AI Act, DSA, DMA, GDPR); they are largely unenforced.</string>
     <string name="manifesto_s2_p3">Moreover, we believe that **these laws are insufficient**. We propose introducing new principles into the legislative corpus, such as:</string>
-    <string name="manifesto_s2_b1_title">marketing authorization for any new recommendation AI</string>
+    <string name="manifesto_s2_b1_title">Marketing authorization for any new recommendation AI</string>
     <string name="manifesto_s2_b1_detail">Like aerospace or medical industries, recommendation AIs should not be deployed at large scale without prior proof that they will not generate dramatic consequences (cyber-harassment, opinion polarization, false information amplification, etc.).</string>
-    <string name="manifesto_s2_b2_title">the principle of non-massive recommendability of content</string>
+    <string name="manifesto_s2_b2_title">The principle of non-massive recommendability of content</string>
     <string name="manifesto_s2_b2_detail">By default, content should not be able to be recommended to millions of users without a specific prior verification process.</string>
-    <string name="manifesto_s2_b3_title">the right to configuration</string>
+    <string name="manifesto_s2_b3_title">The right to configuration</string>
     <string name="manifesto_s2_b3_detail">Each individual should be able to freely and simply configure the criteria taken into account by the recommendation AIs of the sites/platforms they use, as well as the personal data recorded by them.</string>
 
     <string name="manifesto_s3_title">We must build a more democratic digital space</string>
     <string name="manifesto_s3_p1">Concretely, we believe that for our digital spaces to be aligned with our democratic standards and participate in the proper functioning of our societies, their mechanisms should be at minimum:</string>
-    <string name="manifesto_s3_b1_title">transparent</string>
+    <string name="manifesto_s3_b1_title">Transparent</string>
     <string name="manifesto_s3_b1_detail">That recommendation AIs and digital spaces in general be open, verifiable and understandable by the greatest number.</string>
-    <string name="manifesto_s3_b2_title">resistant to attacks</string>
+    <string name="manifesto_s3_b2_title">Resistant to attacks</string>
     <string name="manifesto_s3_b2_detail">That platforms and their recommendation AIs be secured to avoid malicious attacks from billions of fake accounts.</string>
-    <string name="manifesto_s3_b3_title">based on thoughtful opinions</string>
+    <string name="manifesto_s3_b3_title">Based on thoughtful opinions</string>
     <string name="manifesto_s3_b3_detail">That future recommendations reflect users\' thoughtful desires rather than their impulsive reactions (clicks, swipes, …).</string>
-    <string name="manifesto_s3_b4_title">favorable to the emergence of a common information base</string>
+    <string name="manifesto_s3_b4_title">Favorable to the emergence of a common information base</string>
     <string name="manifesto_s3_b4_detail">That members of these digital spaces can share a common information base (historical facts, scientific knowledge, cultural achievements, …), rather than risk being locked in hyper-personalized bubbles.</string>
     <string name="manifesto_s3_p2">The operating mode of digital platforms, itself, must facilitate the democratic expression. In this sense, content massively recommended on social networks should reflect the interests and opinions of citizen voice.</string>
     <string name="manifesto_s3_p3">This is quite possible, provided we develop recommendation AIs based on citizens\' thoughtful judgments, and not on the interests of digital giants.</string>

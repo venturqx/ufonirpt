@@ -1026,9 +1026,9 @@
 
     <!-- Manifesto screen -->
     <string name="manifesto_tab_description">Manifeste</string>
-    <string name="manifesto_disclaimer">Ufonirpt n\’est affilié ni à NewPipe ni à tournesol.app.</string>
-    <string name="manifesto_hero_title">Tournesol : pourquoi ? comment ?</string>
-    <string name="manifesto_hero_body">Aujourd\’hui, les contenus que nous consommons sur les grandes plateformes sont choisis par des mécanismes appelés « algorithmes de recommandation » ou « IA de recommandation ».</string>
+    <string name="manifesto_disclaimer">Ufonirpt n\’est pas affilié à NewPipe.</string>
+    <string name="manifesto_hero_title">Ufonirpt</string>
+    <string name="manifesto_hero_body">Cette application utilise l\’algorithme de recommandation de Tournesol. Ce projet n\’est pas affilié à tournesol.app, mais Tournesol a un manifeste : aujourd\’hui, les contenus que nous consommons sur les grandes plateformes sont choisis par des mécanismes appelés « algorithmes de recommandation » ou « IA de recommandation ».</string>
 
     <string name="manifesto_s1_title">Les IA de recommandation fragilisent nos démocraties</string>
     <string name="manifesto_s1_p1">Le fonctionnement de nos démocraties dépend d\’échanges d\’informations qui se font désormais souvent sur des plateformes numériques, et sont donc organisés par ces IA de recommandation. Or, de nombreuses études scientifiques montrent que ces IA de recommandation nuisent à l\’intérêt général : **dégradation inédite de la santé mentale** des jeunes [1], **polarisation** du discours public [2], **manipulation des élections** [3], désinformation [4], contribution à des **génocides** [5].</string>
@@ -1039,22 +1039,22 @@
     <string name="manifesto_s2_p1">Nous prônons une réglementation de ces espaces numériques et de leurs IA de recommandation, à l\’image d\’autres industries à haut risque (aéronautique, pharmaceutique ou agroalimentaire).</string>
     <string name="manifesto_s2_p2">Nous exigeons que **les lois existantes soient effectivement appliquées**, et que les espaces numériques cessent d\’être des zones de non-droit. L\’Europe a établi plusieurs lois et réglementations visant à réguler les plateformes numériques (AI Act, DSA, DMA, RGPD) ; elles sont largement inappliquées.</string>
     <string name="manifesto_s2_p3">De plus, nous estimons que **ces lois sont insuffisantes**. Nous proposons d\’introduire de nouveaux principes dans le corpus législatif, comme :</string>
-    <string name="manifesto_s2_b1_title">l\’autorisation de mise sur le marché de toute nouvelle IA de recommandation</string>
+    <string name="manifesto_s2_b1_title">L\’autorisation de mise sur le marché de toute nouvelle IA de recommandation</string>
     <string name="manifesto_s2_b1_detail">À l\’image de l\’aéronautique ou du médical, les IA de recommandation ne devraient pas être déployées à grande échelle sans preuve préalable qu\’elles ne génèreront pas de conséquences dramatiques (cyber-harcèlement, polarisation des opinions, amplification de fausses informations, etc.).</string>
-    <string name="manifesto_s2_b2_title">le principe de non-recommandabilité massive des contenus</string>
+    <string name="manifesto_s2_b2_title">Le principe de non-recommandabilité massive des contenus</string>
     <string name="manifesto_s2_b2_detail">Par défaut, un contenu ne devrait pas pouvoir être recommandé à des millions d\’utilisateurs sans un processus de vérification préalable spécifique.</string>
-    <string name="manifesto_s2_b3_title">le droit à la configuration</string>
+    <string name="manifesto_s2_b3_title">Le droit à la configuration</string>
     <string name="manifesto_s2_b3_detail">Chaque individu devrait pouvoir configurer librement et simplement les critères pris en compte par les IA de recommandation des sites/plateformes qu\’il utilise, ainsi que les données personnelles enregistrées par celles-ci.</string>
 
     <string name="manifesto_s3_title">Nous devons construire un espace numérique plus démocratique</string>
     <string name="manifesto_s3_p1">Concrètement, nous pensons que pour que nos espaces numériques soient conformes à nos standards démocratiques et participent au bon fonctionnement de nos sociétés, leurs mécanismes devraient être au minimum :</string>
-    <string name="manifesto_s3_b1_title">transparents</string>
+    <string name="manifesto_s3_b1_title">Transparents</string>
     <string name="manifesto_s3_b1_detail">Que les IA de recommandation et les espaces numériques en général soient ouverts, vérifiables et compréhensibles par le plus grand nombre.</string>
-    <string name="manifesto_s3_b2_title">résistants aux attaques</string>
+    <string name="manifesto_s3_b2_title">Résistants aux attaques</string>
     <string name="manifesto_s3_b2_detail">Que les plateformes et leurs IA de recommandation soient sécurisées pour éviter des attaques malveillantes de milliards de faux comptes.</string>
-    <string name="manifesto_s3_b3_title">fondés sur des jugements réfléchis</string>
+    <string name="manifesto_s3_b3_title">Fondés sur des jugements réfléchis</string>
     <string name="manifesto_s3_b3_detail">Que les recommandations futures reflètent les désirs réfléchis des utilisateurs plutôt que leurs réactions impulsives (clics, swipes, …).</string>
-    <string name="manifesto_s3_b4_title">favorables à l\’émergence d\’une base d\’informations commune</string>
+    <string name="manifesto_s3_b4_title">Favorables à l\’émergence d\’une base d\’informations commune</string>
     <string name="manifesto_s3_b4_detail">Que les membres de ces espaces numériques puissent partager une base d\’informations commune (faits historiques, connaissances scientifiques, réalisations culturelles, …), plutôt que de risquer d\’être enfermés dans des bulles hyper-personnalisées.</string>
     <string name="manifesto_s3_p2">Le mode de fonctionnement des plateformes numériques, lui-même, doit faciliter l\’expression démocratique. En ce sens, les contenus massivement recommandés sur les réseaux sociaux devraient refléter les intérêts et les opinions de la voix citoyenne.</string>
     <string name="manifesto_s3_p3">C\’est tout à fait possible, à condition de développer des IA de recommandation basées sur les jugements réfléchis des citoyens, et non sur les intérêts des géants du numérique.</string>
