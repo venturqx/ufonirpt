@@ -1,6 +1,6 @@
 package org.schabi.newpipe.tournesol
 
-internal data class TournesolClientCredentials(val clientId: String, val clientSecret: String) {
+internal data class TournesolClientCredentials(private val clientId: String, private val clientSecret: String) {
     fun toPair(): Pair<String, String> = Pair(clientId, clientSecret)
 }
 

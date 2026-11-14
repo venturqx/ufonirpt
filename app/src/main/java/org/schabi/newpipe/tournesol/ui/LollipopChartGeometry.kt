@@ -86,7 +86,7 @@ private class ScoreScale(
     private val paddedMin = min - bottomMargin
     private val labelBand = metrics.scoreTextHeight + metrics.textGap
 
-    val stemOffset = metrics.circleRadius + metrics.circleStrokeWidth / 2
+    private val stemOffset = metrics.circleRadius + metrics.circleStrokeWidth / 2
     val topOverhead = (if (hasNonNegative) metrics.circleRadius + stemOffset else 0) + if (max > 0.0) labelBand else 0
     val bottomOverhead = if (min < 0.0) metrics.circleRadius + stemOffset + labelBand else 0
     val desiredBarArea = ((range + topMargin + bottomMargin) * metrics.scoreUnit).toFloat()

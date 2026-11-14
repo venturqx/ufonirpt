@@ -19,7 +19,6 @@ object TournesolHelper {
      * - French or English system → that language only
      * - Any other language → English + that language
      */
-    @JvmOverloads
     fun getDefaultFilterLanguages(systemLang: String = Locale.getDefault().language): String {
         return when {
             systemLang == "fr" || systemLang == "en" -> systemLang
@@ -71,10 +70,9 @@ object TournesolHelper {
         }
     }
 
-    @JvmOverloads
     fun calculateDateGte(
         dateRange: TournesolDateRange,
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long
     ): String? {
         val utc = TimeZone.getTimeZone("UTC")
         val cal = Calendar.getInstance(utc, Locale.US).apply {

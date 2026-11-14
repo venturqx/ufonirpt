@@ -1,7 +1,5 @@
 package org.schabi.newpipe.tournesol.ui
 
-import android.graphics.Paint as AndroidPaint
-import android.graphics.Typeface
 import android.view.View
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
@@ -10,18 +8,14 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
@@ -45,28 +39,18 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
@@ -107,154 +91,132 @@ internal fun LollipopPicker(
             iconRes = R.drawable.logo_small
         )
     }
-    val painters = dimensions.map { painterResource(it.iconRes) }
-    val colors = dimensions.map { shadedAccent(LOLLIPOP_COLORS[it.id] ?: Color.White) }
-    val contentColor = colorResource(R.color.tournesol_content)
-    val headFillColor = colorResource(R.color.tournesol_surface_band)
-    fun scoreAt(i: Int): Int = if (dimensions[i].id == COMPACT_MAIN_CRITERION_ID) {
-        mainScore
-    } else {
-        scores[dimensions[i].id] ?: 0
-    }
+    val bars = dimensions.map { lollipopDimension(it) }
     val currentOnScoreChange by rememberUpdatedState(onScoreChange)
     val currentOnMainScoreChange by rememberUpdatedState(onMainScoreChange)
-    fun setScoreAt(i: Int, value: Int) {
-        if (dimensions[i].id == COMPACT_MAIN_CRITERION_ID) {
-            currentOnMainScoreChange(value)
-        } else {
-            currentOnScoreChange(dimensions[i].id, value)
-        }
-    }
-    val circleRadius = with(density) { 14.dp.toPx() }
-    val barWidth = with(density) { 12.dp.toPx() }
-    val iconSize = with(density) { 18.dp.toPx() }
-    val strokeWidth = with(density) { 3.5.dp.toPx() }
-    val textSizePx = with(density) { 10.sp.toPx() }
-    val textGap = with(density) { 6.dp.toPx() }
-    val topPaddingPx = with(density) { 22.dp.toPx() }
-    val bottomPaddingPx = with(density) { 22.dp.toPx() }
+    val style = LollipopBarStyle(
+        barWidth = with(density) { 12.dp.toPx() },
+        topPaddingPx = with(density) { 22.dp.toPx() },
+        bottomPaddingPx = with(density) { 22.dp.toPx() },
+        zeroLineColor = colorResource(R.color.tournesol_content),
+        head = lollipopHeadStyle(LollipopHeadVariant.BAR)
+    )
     val totalHeight = 160.dp
     val activeIndex = hoistedActiveIndex ?: remember { mutableIntStateOf(-1) }
     val dragScore = hoistedDragScore ?: remember { mutableStateOf<Int?>(null) }
     val pendingTap = remember { mutableStateOf<PendingTap?>(null) }
-    val labelPaint = remember {
-        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
-            textAlign = AndroidPaint.Align.CENTER
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        }
-    }
-    labelPaint.textSize = textSizePx
+    val controller = LollipopBarController(
+        criteria = dimensions,
+        activeIndex = activeIndex,
+        dragScore = dragScore,
+        pendingTap = pendingTap,
+        onMainScoreChange = { currentOnMainScoreChange(it) },
+        onScoreChange = { criterionId, value -> currentOnScoreChange(criterionId, value) }
+    )
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(totalHeight)
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        hostView.parent?.requestDisallowInterceptTouchEvent(true)
-                        val drawTop = topPaddingPx + circleRadius
-                        val drawBottom = size.height - bottomPaddingPx - circleRadius
-                        val i = slotIndexAt(
-                            down.position.x,
-                            size.width.toFloat(),
-                            dimensions.size
-                        )
-                        activeIndex.intValue = i
-
-                        // Wait for either touch slop (→ drag) or release (→ tap).
-                        val slopChange = awaitTouchSlopOrCancellation(down.id) { c, _ ->
-                            c.consume()
-                        }
-                        if (slopChange != null) {
-                            // Drag: clear any pending single-tap so a subsequent
-                            // tap on same bar isn't misread as double-tap.
-                            pendingTap.value = null
-                            val initial = positionToScore(
-                                slopChange.position.y,
-                                minScoreAt = drawBottom,
-                                maxScoreAt = drawTop
-                            )
-                            setScoreAt(i, initial)
-                            dragScore.value = initial
-                            drag(slopChange.id) { change ->
-                                val s = positionToScore(
-                                    change.position.y,
-                                    minScoreAt = drawBottom,
-                                    maxScoreAt = drawTop
-                                )
-                                setScoreAt(i, s)
-                                dragScore.value = s
-                                change.consume()
-                            }
-                            dragScore.value = null
-                        } else {
-                            // Tap: handle single/double-tap reset.
-                            val releasedAt = currentEvent.changes
-                                .firstOrNull { it.id == down.id }
-                                ?.uptimeMillis
-                                ?: down.uptimeMillis
-                            val tap = registerTap(pendingTap.value, i, releasedAt)
-                            pendingTap.value = tap.pending
-                            if (tap.isDoubleTap) {
-                                setScoreAt(i, 0)
-                            }
-                        }
-                    }
-                }
+                .lollipopBarGesture(hostView, controller, style)
         ) {
-            val n = dimensions.size
-            val w = size.width
-            val h = size.height
-            val drawTop = topPaddingPx + circleRadius
-            val drawBottom = h - bottomPaddingPx - circleRadius
-            val zeroY = (drawTop + drawBottom) / 2f
-            val slotWidth = w / n
-
-            // Zero line
-            drawLine(
-                color = contentColor.copy(alpha = 0.25f),
-                start = Offset(slotWidth * 0.3f, zeroY),
-                end = Offset(w - slotWidth * 0.3f, zeroY),
-                strokeWidth = with(density) { 1.dp.toPx() }
+            drawLollipopBars(
+                bars = bars,
+                scoreOf = { criterionScore(it, mainScore, scores) },
+                activeIndex = activeIndex.intValue,
+                style = style
             )
-
-            for (i in 0 until n) {
-                val score = scoreAt(i)
-                val color = colors[i]
-                val cx = slotWidth * (i + 0.5f)
-                val cy = scoreToPosition(score, minScoreAt = drawBottom, maxScoreAt = drawTop)
-
-                // Bar
-                drawLine(
-                    color = color,
-                    start = Offset(cx, zeroY),
-                    end = Offset(cx, cy),
-                    strokeWidth = barWidth,
-                    cap = StrokeCap.Butt
-                )
-
-                drawLollipopHead(
-                    center = Offset(cx, cy),
-                    color = color,
-                    fillColor = headFillColor,
-                    score = score,
-                    painter = painters[i],
-                    dimensionId = dimensions[i].id,
-                    selected = i == activeIndex.intValue,
-                    circleRadius = circleRadius,
-                    strokeWidth = strokeWidth,
-                    iconSize = iconSize,
-                    textSizePx = textSizePx,
-                    textGap = textGap,
-                    labelPaint = labelPaint
-                )
-            }
         }
         if (showDescription) {
             LollipopDescriptionRow(activeIndex = activeIndex.intValue)
         }
+    }
+}
+
+private class LollipopBarStyle(
+    val barWidth: Float,
+    val topPaddingPx: Float,
+    val bottomPaddingPx: Float,
+    val zeroLineColor: Color,
+    val head: LollipopHeadStyle
+) {
+    fun axis(height: Float): LollipopBarAxis = lollipopBarAxis(height, topPaddingPx, bottomPaddingPx, head.metrics.circleRadius)
+}
+
+private fun Modifier.lollipopBarGesture(
+    hostView: View,
+    controller: LollipopBarController,
+    style: LollipopBarStyle
+): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        hostView.parent?.requestDisallowInterceptTouchEvent(true)
+        val axis = style.axis(size.height.toFloat())
+        val i = controller.press(down.position.x, size.width.toFloat())
+
+        // Wait for either touch slop (→ drag) or release (→ tap).
+        val slopChange = awaitTouchSlopOrCancellation(down.id) { c, _ ->
+            c.consume()
+        }
+        if (slopChange != null) {
+            controller.startDrag(i, axis.scoreAt(slopChange.position.y))
+            drag(slopChange.id) { change ->
+                controller.drag(i, axis.scoreAt(change.position.y))
+                change.consume()
+            }
+            controller.endDrag()
+        } else {
+            val releasedAt = currentEvent.changes
+                .firstOrNull { it.id == down.id }
+                ?.uptimeMillis
+                ?: down.uptimeMillis
+            controller.tap(i, releasedAt)
+        }
+    }
+}
+
+private fun DrawScope.drawLollipopBars(
+    bars: List<LollipopDimension>,
+    scoreOf: (String) -> Int,
+    activeIndex: Int,
+    style: LollipopBarStyle
+) {
+    val n = bars.size
+    val w = size.width
+    val axis = style.axis(size.height)
+    val zeroY = axis.zeroY
+    val slotWidth = w / n
+
+    // Zero line
+    drawLine(
+        color = style.zeroLineColor.copy(alpha = 0.25f),
+        start = Offset(slotWidth * 0.3f, zeroY),
+        end = Offset(w - slotWidth * 0.3f, zeroY),
+        strokeWidth = 1.dp.toPx()
+    )
+
+    for (i in 0 until n) {
+        val score = scoreOf(bars[i].id)
+        val color = bars[i].color
+        val cx = slotWidth * (i + 0.5f)
+        val cy = axis.positionOf(score)
+
+        // Bar
+        drawLine(
+            color = color,
+            start = Offset(cx, zeroY),
+            end = Offset(cx, cy),
+            strokeWidth = style.barWidth,
+            cap = StrokeCap.Butt
+        )
+
+        drawLollipopHead(
+            center = Offset(cx, cy),
+            dimension = bars[i],
+            state = LollipopHeadState(score = score, selected = i == activeIndex),
+            style = style.head
+        )
     }
 }
 
@@ -361,8 +323,8 @@ private fun LargelyRecommendedSlider(
     onSubmitExtrasBatch: (List<CriteriaScore>) -> Unit,
     submittedCriteria: MutableState<Set<String>>,
     submittedExtraScores: Map<String, Int>,
-    hoistedDragScore: MutableState<Int?>? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hoistedDragScore: MutableState<Int?>? = null
 ) {
     val selectedCriterionId = criterionIdAt(activeIndex.intValue)
     val isMain = selectedCriterionId == COMPACT_MAIN_CRITERION_ID
@@ -761,255 +723,4 @@ private fun criterionQuestionRes(criterionId: String): Int = when (criterionId) 
     "better_habits" -> R.string.compare_question_better_habits
     "backfire_risk" -> R.string.compare_question_backfire_risk
     else -> R.string.compare_question_largely_recommended
-}
-
-private fun DrawScope.drawLollipopHead(
-    center: Offset,
-    color: Color,
-    fillColor: Color,
-    score: Int,
-    painter: Painter,
-    dimensionId: String,
-    selected: Boolean,
-    circleRadius: Float,
-    strokeWidth: Float,
-    iconSize: Float,
-    textSizePx: Float,
-    textGap: Float,
-    labelPaint: AndroidPaint,
-    submitted: Boolean = false,
-    touched: Boolean = true,
-    iconHighlighted: Boolean = false,
-    labelAlwaysBelow: Boolean = false,
-    scale: Float = 1f
-) {
-    val cx = center.x
-    val cy = center.y
-    // Three-state opacity: untouched → edited → submitted.
-    val lightSurface = fillColor.luminance() > 0.5f
-    val untouchedAlpha = if (lightSurface) 0.55f else 0.30f
-    val ringAlpha = when {
-        submitted -> 1f
-        touched -> if (lightSurface) 0.8f else 0.65f
-        else -> untouchedAlpha
-    }
-    val iconAlpha = if (touched || iconHighlighted) 1f else untouchedAlpha
-    // Selected outer ring (drawn first so head circle overdraws inner half,
-    // leaving a halo flush with the border outer edge)
-    if (selected) {
-        drawCircle(
-            color = color.copy(alpha = (160f / 255f) * ringAlpha),
-            radius = circleRadius + (3.dp * scale).toPx(),
-            center = Offset(cx, cy),
-            style = Stroke(width = (4.dp * scale).toPx())
-        )
-    }
-    drawCircle(
-        color = fillColor,
-        radius = circleRadius,
-        center = Offset(cx, cy)
-    )
-    drawCircle(
-        color = color.copy(alpha = ringAlpha),
-        radius = circleRadius,
-        center = Offset(cx, cy),
-        style = Stroke(width = strokeWidth)
-    )
-
-    val strokeInset = strokeWidth / 2f
-    var halfW = iconSize / 2f - strokeInset
-    var halfH = iconSize / 2f - strokeInset
-    var iconOffsetY = 0f
-    when (dimensionId) {
-        "layman_friendly" -> {
-            halfW *= 0.88f
-            halfH *= 0.88f
-        }
-
-        "backfire_risk" -> {
-            iconOffsetY = (1.dp * scale).toPx()
-        }
-    }
-    translate(left = cx - halfW, top = cy - halfH + iconOffsetY) {
-        with(painter) {
-            draw(size = Size(halfW * 2f, halfH * 2f), alpha = iconAlpha)
-        }
-    }
-
-    labelPaint.color = color.copy(alpha = ringAlpha).toArgb()
-    val txt = score.toString()
-    val labelY = if (score >= 0 && !labelAlwaysBelow) {
-        cy - circleRadius - textGap
-    } else {
-        cy + circleRadius + textSizePx + textGap * 0.3f
-    }
-    drawContext.canvas.nativeCanvas.drawText(txt, cx, labelY, labelPaint)
-
-    if (submitted) {
-        val badgeRadius = (5.dp * scale).toPx()
-        val badgeCenter = Offset(cx + circleRadius * 0.72f, cy - circleRadius * 0.72f)
-        drawCircle(color = fillColor, radius = badgeRadius + (1.5.dp * scale).toPx(), center = badgeCenter)
-        drawCircle(color = SUBMITTED_BADGE_GREEN, radius = badgeRadius, center = badgeCenter)
-        val check = Path().apply {
-            moveTo(badgeCenter.x - badgeRadius * 0.5f, badgeCenter.y + badgeRadius * 0.02f)
-            lineTo(badgeCenter.x - badgeRadius * 0.12f, badgeCenter.y + badgeRadius * 0.4f)
-            lineTo(badgeCenter.x + badgeRadius * 0.52f, badgeCenter.y - badgeRadius * 0.35f)
-        }
-        drawPath(
-            path = check,
-            color = Color.White,
-            style = Stroke(width = (1.5.dp * scale).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-        )
-    }
-}
-
-private val SUBMITTED_BADGE_GREEN = Color(0xFF2EA043)
-
-@Composable
-private fun LollipopHead(
-    label: String,
-    painter: Painter,
-    color: Color,
-    score: Int,
-    dimensionId: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    submitted: Boolean = false,
-    touched: Boolean = true,
-    scale: Float = 1f
-) {
-    val density = LocalDensity.current
-    val circleRadius = with(density) { (14.dp * scale).toPx() }
-    val strokeWidth = with(density) { (3.5.dp * scale).toPx() }
-    val iconSize = with(density) { (18.dp * scale).toPx() }
-    val textSizePx = with(density) { (10.sp * scale).toPx() }
-    val textHeight = with(density) { textSizePx.toDp() }
-    val textGap = with(density) { (6.dp * scale).toPx() }
-    val indicatorSpace = 8.dp * scale
-    val indicatorSpacePx = with(density) { indicatorSpace.toPx() }
-    val indicatorGapPx = with(density) { (3.dp * scale).toPx() }
-    val indicatorWidthPx = with(density) { (12.dp * scale).toPx() }
-    val indicatorHeightPx = with(density) { (3.dp * scale).toPx() }
-    val labelPaint = remember {
-        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
-            textAlign = AndroidPaint.Align.CENTER
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        }
-    }
-    labelPaint.textSize = textSizePx
-    val headFillColor = colorResource(R.color.tournesol_surface_band)
-    val interactionSource = remember { MutableInteractionSource() }
-    Canvas(
-        modifier = modifier
-            .size(width = 36.dp * scale, height = 34.dp * scale + textHeight + indicatorSpace)
-            .selectable(
-                selected = selected,
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.Tab,
-                onClick = onClick
-            )
-            .semantics {
-                contentDescription = label
-                stateDescription = score.toString()
-            }
-    ) {
-        val center = Offset(size.width / 2f, indicatorSpacePx + (size.height - indicatorSpacePx - textSizePx) / 2f)
-        drawLollipopHead(
-            center = center,
-            color = color,
-            fillColor = headFillColor,
-            score = score,
-            painter = painter,
-            dimensionId = dimensionId,
-            selected = false,
-            circleRadius = circleRadius,
-            strokeWidth = strokeWidth,
-            iconSize = iconSize,
-            textSizePx = textSizePx,
-            textGap = textGap,
-            labelPaint = labelPaint,
-            submitted = submitted,
-            touched = touched,
-            iconHighlighted = selected,
-            labelAlwaysBelow = true,
-            scale = scale
-        )
-        if (selected) {
-            drawRoundRect(
-                color = color,
-                topLeft = Offset(
-                    center.x - indicatorWidthPx / 2f,
-                    center.y - circleRadius - strokeWidth / 2f - indicatorGapPx - indicatorHeightPx
-                ),
-                size = Size(indicatorWidthPx, indicatorHeightPx),
-                cornerRadius = CornerRadius(indicatorHeightPx / 2f)
-            )
-        }
-    }
-}
-
-@Composable
-private fun LollipopHeadsRow(
-    scores: Map<String, Int>,
-    mainScore: Int,
-    activeIndex: MutableIntState,
-    submittedCriteria: Set<String> = emptySet(),
-    touchedCriteria: Set<String>? = null,
-    modifier: Modifier = Modifier,
-    onHeadClick: ((Int) -> Unit)? = null
-) {
-    val mainCriterion = remember {
-        CompareCriterion(
-            id = COMPACT_MAIN_CRITERION_ID,
-            labelRes = R.string.compare_criteria_largely_recommended,
-            iconRes = R.drawable.logo_small
-        )
-    }
-    // Row order: largely_recommended first, then the 10 extra criteria.
-    // LollipopDescriptionRow indexes into (EXTRA_CRITERIA + main), so the
-    // main head at row position 0 maps to description index EXTRA_CRITERIA.size.
-    val rowDimensions = remember(mainCriterion) { listOf(mainCriterion) + EXTRA_CRITERIA }
-    val mainDescIndex = EXTRA_CRITERIA.size
-    val painters = rowDimensions.map { painterResource(it.iconRes) }
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        // Each head is 36.dp wide by design. If the screen can't fit that many
-        // heads side-by-side, scale them down so they all fit on one line.
-        val count = rowDimensions.size
-        val slotWidth = maxWidth / count
-        val scale = (slotWidth / 36.dp).coerceAtMost(1f)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            rowDimensions.forEachIndexed { rowIdx, dim ->
-                val descIdx = if (rowIdx == 0) mainDescIndex else rowIdx - 1
-                val score = if (dim.id == COMPACT_MAIN_CRITERION_ID) {
-                    mainScore
-                } else {
-                    scores[dim.id] ?: 0
-                }
-                LollipopHead(
-                    label = stringResource(dim.labelRes),
-                    painter = painters[rowIdx],
-                    color = shadedAccent(LOLLIPOP_COLORS[dim.id] ?: Color.White),
-                    score = score,
-                    dimensionId = dim.id,
-                    selected = activeIndex.intValue == descIdx,
-                    submitted = dim.id in submittedCriteria,
-                    touched = touchedCriteria?.let { dim.id in it } ?: true,
-                    onClick = {
-                        if (onHeadClick != null) {
-                            onHeadClick(descIdx)
-                        } else {
-                            activeIndex.intValue = descIdx
-                        }
-                    },
-                    scale = scale
-                )
-            }
-        }
-    }
 }

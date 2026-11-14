@@ -5,8 +5,6 @@
     <color name="tournesol_surface_band">#181818</color>
     <color name="tournesol_chip_bg_unselected">#1E2128</color>
     <color name="tournesol_overlay_surface">#0B0B0B</color>
-    <color name="tournesol_overlay_card">#131313</color>
-    <color name="tournesol_overlay_outline">#2A2A2A</color>
     <color name="tournesol_outline">#2A2D35</color>
 
     <color name="tournesol_content">#FFFFFF</color>

@@ -67,18 +67,6 @@ class TournesolScoreCacheTest {
     }
 
     @Test
-    fun `clear removes every entry`() {
-        val cache = TournesolLruScoreCache()
-        cache.put("first", 1L)
-        cache.put("second", 2L)
-
-        cache.clear()
-
-        assertNull(cache.getEntry("first"))
-        assertNull(cache.getEntry("second"))
-    }
-
-    @Test
     fun `a single entry capacity keeps only the latest put`() {
         val cache = TournesolLruScoreCache(maxEntries = 1)
         cache.put("first", 1L)

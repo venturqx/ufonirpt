@@ -15,8 +15,6 @@ open class TournesolLruScoreCache(private val maxEntries: Int = 200) {
     }
 
     fun getEntry(url: String): TournesolCacheEntry? = synchronized(cache) { cache[url] }
-
-    fun clear() = synchronized(cache) { cache.clear() }
 }
 
 object TournesolScoreCache : TournesolLruScoreCache()

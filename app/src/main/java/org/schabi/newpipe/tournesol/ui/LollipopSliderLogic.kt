@@ -23,9 +23,9 @@ private enum class ScoreStrength(val leftArrow: String, val rightArrow: String) 
 }
 
 private class QualifierTexts(
-    @StringRes val neutral: Int,
-    @StringRes val slight: Int,
-    @StringRes val strong: Int
+    @StringRes private val neutral: Int,
+    @StringRes private val slight: Int,
+    @StringRes private val strong: Int
 ) {
     @StringRes
     fun at(strength: ScoreStrength): Int = when (strength) {
@@ -132,16 +132,16 @@ internal fun trackFill(score: Int, thumbX: Float, centerX: Float, thumbGap: Floa
 internal data class SliderDragController(
     val criterionId: String,
     val latestScore: () -> Int,
-    val dispatchChange: (Int) -> Unit,
-    val onSubmit1: (String, Int, () -> Unit) -> Unit,
+    private val dispatchChange: (Int) -> Unit,
+    private val onSubmit1: (String, Int, () -> Unit) -> Unit,
     val isSubmitting: () -> Boolean,
-    val isMainSaved: () -> Boolean,
-    val touchedCriteria: MutableState<Set<String>>,
-    val activeIndex: MutableIntState,
-    val allExtrasDone: MutableState<Boolean>,
-    val isDragging: MutableState<Boolean>,
-    val isInCancelZone: MutableState<Boolean>,
-    val dragScore: MutableState<Int?>?
+    private val isMainSaved: () -> Boolean,
+    private val touchedCriteria: MutableState<Set<String>>,
+    private val activeIndex: MutableIntState,
+    private val allExtrasDone: MutableState<Boolean>,
+    private val isDragging: MutableState<Boolean>,
+    private val isInCancelZone: MutableState<Boolean>,
+    private val dragScore: MutableState<Int?>?
 ) {
     fun start(score: Int): Set<String> {
         isDragging.value = true

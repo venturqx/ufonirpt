@@ -25,6 +25,9 @@ class RateLaterTest {
 
     private fun shownUrls() = state.historyEntries.map { it.streamEntity.url }
 
+    private fun firstFormatEntry(uid: String, url: String) = """{"uid":"$uid","serviceId":0,"url":"$url","title":"title","streamType":"VIDEO_STREAM","duration":60,""" +
+        """"uploader":"uploader","thumbnailUrl":null,"flaggedAt":${t4.toInstant().toEpochMilli()}}"""
+
     @Test
     fun `a flagged video goes above newer history entries`() {
         rig.rateLater.flag(UID_A, streamEntity(URL_A), t4)
@@ -242,6 +245,40 @@ class RateLaterTest {
         assertEquals(UID_A, reloaded.uid)
         assertEquals(URL_A, reloaded.stream.url)
         assertEquals(t4.toInstant(), reloaded.flaggedAt.toInstant())
+    }
+
+    @Test
+    fun `an entry stored before bookmarks and notes existed loads as flagged without a note`() {
+        val backend = InMemoryRateLaterBackend()
+        backend.write("[${firstFormatEntry(UID_A, URL_A)}]")
+
+        val reloaded = RateLaterStore(backend)
+
+        assertTrue(reloaded.isFlagged(UID_A))
+        assertTrue(reloaded.isBookmarked(UID_A))
+        assertEquals("", reloaded.noteOf(UID_A))
+        assertEquals(URL_A, reloaded.entries().single().stream.url)
+        assertEquals(t4.toInstant(), reloaded.entries().single().flaggedAt.toInstant())
+    }
+
+    @Test
+    fun `stored entries without a uid or url are skipped and the others are kept`() {
+        val backend = InMemoryRateLaterBackend()
+        backend.write("""[{"url":"$URL_B"},{"uid":"$UID_C"},7,${firstFormatEntry(UID_A, URL_A)}]""")
+
+        assertEquals(listOf(UID_A), RateLaterStore(backend).entries().map { it.uid })
+    }
+
+    @Test
+    fun `unreadable storage starts empty and still saves new flags`() {
+        val backend = InMemoryRateLaterBackend()
+        backend.write("{not json")
+
+        val store = RateLaterStore(backend)
+        assertTrue(store.entries().isEmpty())
+        store.flag(UID_A, streamEntity(URL_A), t4)
+
+        assertTrue(RateLaterStore(backend).isFlagged(UID_A))
     }
 
     @Test

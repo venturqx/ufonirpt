@@ -93,17 +93,14 @@ internal fun CompareHistoryOverlayGridCard(
     againstColor: Color = accentColor,
     playing: Boolean = false
 ) {
-    val playingPulse = if (playing && (selected || against)) rememberPlayingPulse() else null
+    val playingPulse = if (compareHistoryCardShowsPlayingPulse(playing, selected, against)) rememberPlayingPulse() else null
     val scale = LocalCompareScale.current
-    val stream = remember(entry) { Stream(entry.toStreamInfoItem()) }
-    val titleColor = compareMetaTitleColor()
-    val uploaderColor = compareMetaUploaderColor()
-    val rowBackground = when {
-        selected -> accentColor.copy(alpha = 0.14f)
-        against -> againstColor.copy(alpha = 0.08f)
-        alternate -> colorResource(R.color.tournesol_on_overlay).copy(alpha = 0.025f)
-        else -> Color.Transparent
-    }
+    val contentAlpha = compareHistoryCardContentAlpha(against)
+    val rowBackground = compareHistoryCardBackground(
+        highlight = compareHistoryCardHighlight(selected, against, alternate),
+        accentColor = accentColor,
+        againstColor = againstColor
+    )
     Row(
         modifier = Modifier
             .then(modifier)
@@ -121,138 +118,206 @@ internal fun CompareHistoryOverlayGridCard(
             .padding(start = 8.dp * scale),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
+        CompareHistoryCardThumbnail(
+            entry = entry,
+            compared = compared,
             modifier = Modifier
                 .padding(vertical = 6.dp * scale)
-                .alpha(if (against) 0.35f else 1f)
-        ) {
-            StreamThumbnail(
-                stream = stream,
-                showProgress = false,
-                showDuration = true,
-                durationTextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(6.dp * scale))
-            )
-            if (compared) {
-                Icon(
-                    imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = stringResource(R.string.compare_already_compared),
-                    tint = Color.White,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(3.dp * scale)
-                        .size(16.dp * scale)
-                        .background(Color.Black.copy(alpha = 0.6f), CircleShape)
-                )
-            }
-        }
-        Column(
+                .alpha(contentAlpha)
+        )
+        CompareHistoryCardMeta(
+            entry = entry,
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 12.dp * scale)
                 .padding(vertical = 6.dp * scale)
-                .alpha(if (against) 0.35f else 1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
+                .alpha(contentAlpha)
+        )
+        if (comparisonCount > 0) {
+            CompareHistoryCardComparisonCount(
+                comparisonCount = comparisonCount,
+                modifier = Modifier
+                    .padding(start = 6.dp * scale)
+                    .alpha(contentAlpha)
+            )
+        }
+        CompareHistoryCardActions(
+            bookmarked = bookmarked,
+            hasNote = hasNote,
+            accentColor = accentColor,
+            onBookmarkClick = if (bookmarked) onRemoveBookmark else onPin,
+            onNoteClick = onNoteClick
+        )
+    }
+}
+
+@Composable
+private fun compareHistoryCardBackground(
+    highlight: CompareHistoryCardHighlight,
+    accentColor: Color,
+    againstColor: Color
+): Color = when (highlight) {
+    CompareHistoryCardHighlight.SELECTED -> accentColor.copy(alpha = 0.14f)
+    CompareHistoryCardHighlight.AGAINST -> againstColor.copy(alpha = 0.08f)
+    CompareHistoryCardHighlight.ALTERNATE -> colorResource(R.color.tournesol_on_overlay).copy(alpha = 0.025f)
+    CompareHistoryCardHighlight.NONE -> Color.Transparent
+}
+
+@Composable
+private fun CompareHistoryCardThumbnail(
+    entry: StreamHistoryEntry,
+    compared: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val scale = LocalCompareScale.current
+    val stream = remember(entry) { Stream(entry.toStreamInfoItem()) }
+    Box(modifier = modifier) {
+        StreamThumbnail(
+            stream = stream,
+            showProgress = false,
+            showDuration = true,
+            durationTextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxHeight()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(6.dp * scale))
+        )
+        if (compared) {
+            Icon(
+                imageVector = Icons.Rounded.CheckCircle,
+                contentDescription = stringResource(R.string.compare_already_compared),
+                tint = Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(3.dp * scale)
+                    .size(16.dp * scale)
+                    .background(Color.Black.copy(alpha = 0.6f), CircleShape)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompareHistoryCardMeta(
+    entry: StreamHistoryEntry,
+    modifier: Modifier = Modifier
+) {
+    val titleColor = compareMetaTitleColor()
+    val uploaderColor = compareMetaUploaderColor()
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = entry.streamEntity.title,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 12.sp
+            ),
+            color = titleColor,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (entry.streamEntity.uploader.isNotBlank()) {
             Text(
-                text = entry.streamEntity.title,
+                text = entry.streamEntity.uploader,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    lineHeight = 12.sp
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Medium
                 ),
-                color = titleColor,
-                maxLines = 3,
+                color = uploaderColor,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            if (entry.streamEntity.uploader.isNotBlank()) {
-                Text(
-                    text = entry.streamEntity.uploader,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Medium
-                    ),
-                    color = uploaderColor,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+        }
+    }
+}
+
+@Composable
+private fun CompareHistoryCardComparisonCount(
+    comparisonCount: Int,
+    modifier: Modifier = Modifier
+) {
+    val uploaderColor = compareMetaUploaderColor()
+    val countDescription = pluralStringResource(
+        R.plurals.compare_comparison_count,
+        comparisonCount,
+        comparisonCount
+    )
+    Text(
+        text = comparisonCount.toString(),
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold
+        ),
+        color = uploaderColor,
+        maxLines = 1,
+        modifier = modifier.semantics { contentDescription = countDescription }
+    )
+}
+
+@Composable
+private fun CompareHistoryCardActions(
+    bookmarked: Boolean,
+    hasNote: Boolean,
+    accentColor: Color,
+    onBookmarkClick: () -> Unit,
+    onNoteClick: () -> Unit
+) {
+    val scale = LocalCompareScale.current
+    val uploaderColor = compareMetaUploaderColor()
+    Column(
+        modifier = Modifier
+            .width(40.dp * scale)
+            .fillMaxHeight()
+    ) {
+        val inactiveTint = uploaderColor.copy(alpha = 0.45f)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .clickable(onClick = onBookmarkClick),
+            contentAlignment = Alignment.Center
+        ) {
+            if (bookmarked) {
+                Icon(
+                    imageVector = Icons.Rounded.Bookmark,
+                    contentDescription = stringResource(R.string.rate_later_delete),
+                    tint = accentColor,
+                    modifier = Modifier.size(24.dp * scale)
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Rounded.BookmarkBorder,
+                    contentDescription = stringResource(R.string.rate_later),
+                    tint = inactiveTint,
+                    modifier = Modifier.size(24.dp * scale)
                 )
             }
         }
-        if (comparisonCount > 0) {
-            val countDescription = pluralStringResource(
-                R.plurals.compare_comparison_count,
-                comparisonCount,
-                comparisonCount
-            )
-            Text(
-                text = comparisonCount.toString(),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold
-                ),
-                color = uploaderColor,
-                maxLines = 1,
-                modifier = Modifier
-                    .padding(start = 6.dp * scale)
-                    .alpha(if (against) 0.35f else 1f)
-                    .semantics { contentDescription = countDescription }
-            )
-        }
-        Column(
+        Box(
             modifier = Modifier
-                .width(40.dp * scale)
-                .fillMaxHeight()
+                .weight(1f)
+                .fillMaxWidth()
+                .clickable(onClick = onNoteClick),
+            contentAlignment = Alignment.Center
         ) {
-            val inactiveTint = uploaderColor.copy(alpha = 0.45f)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .clickable(onClick = if (bookmarked) onRemoveBookmark else onPin),
-                contentAlignment = Alignment.Center
-            ) {
-                if (bookmarked) {
-                    Icon(
-                        imageVector = Icons.Rounded.Bookmark,
-                        contentDescription = stringResource(R.string.rate_later_delete),
-                        tint = accentColor,
-                        modifier = Modifier.size(24.dp * scale)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.BookmarkBorder,
-                        contentDescription = stringResource(R.string.rate_later),
-                        tint = inactiveTint,
-                        modifier = Modifier.size(24.dp * scale)
-                    )
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .clickable(onClick = onNoteClick),
-                contentAlignment = Alignment.Center
-            ) {
-                if (hasNote) {
-                    Icon(
-                        imageVector = Icons.Rounded.EditNote,
-                        contentDescription = stringResource(R.string.rate_later_note),
-                        tint = accentColor,
-                        modifier = Modifier.size(24.dp * scale)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Outlined.NoteAdd,
-                        contentDescription = stringResource(R.string.rate_later_note_add),
-                        tint = inactiveTint,
-                        modifier = Modifier.size(24.dp * scale)
-                    )
-                }
+            if (hasNote) {
+                Icon(
+                    imageVector = Icons.Rounded.EditNote,
+                    contentDescription = stringResource(R.string.rate_later_note),
+                    tint = accentColor,
+                    modifier = Modifier.size(24.dp * scale)
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Outlined.NoteAdd,
+                    contentDescription = stringResource(R.string.rate_later_note_add),
+                    tint = inactiveTint,
+                    modifier = Modifier.size(24.dp * scale)
+                )
             }
         }
     }

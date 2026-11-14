@@ -132,11 +132,10 @@ internal fun CompareComparisonRow(
     val clickA = if (onVideoClick != null) Modifier.clickable { onVideoClick(item.videoA) } else Modifier
     val clickB = if (onVideoClick != null) Modifier.clickable { onVideoClick(item.videoB) } else Modifier
     val score = item.largelyRecommendedScore
-    val leftWins = score != null && score < 0
-    val rightWins = score != null && score > 0
+    val leftWins = comparisonLeftWins(score)
+    val rightWins = comparisonRightWins(score)
     val leftBorderColor = Color(0xFF42A5F5)
     val rightBorderColor = Color(0xFFE57373)
-    val winnerColor = colorResource(R.color.tournesol_chip_bg_selected)
     val rowBackground = if (alternate) {
         colorResource(R.color.tournesol_on_overlay).copy(alpha = 0.025f)
     } else {
@@ -179,96 +178,25 @@ internal fun CompareComparisonRow(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         // Left thumbnail (video A)
-                        Box(
-                            modifier = Modifier.weight(1f),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Surface(
-                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).then(clickA),
-                                shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(2.dp, leftBorderColor),
-                                color = MaterialTheme.colorScheme.surface
-                            ) {
-                                Box(modifier = Modifier.padding(2.dp)) {
-                                    AsyncImage(
-                                        model = item.videoA.thumbnailUrl,
-                                        contentDescription = null,
-                                        placeholder = painterResource(R.drawable.placeholder_thumbnail_video),
-                                        error = painterResource(R.drawable.placeholder_thumbnail_video),
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .aspectRatio(16f / 9f)
-                                            .clip(RoundedCornerShape(6.dp))
-                                    )
-                                }
-                            }
-                            if (leftWins) {
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .offset(y = 6.dp)
-                                        .fillMaxWidth(0.4f)
-                                        .height(3.dp)
-                                        .background(winnerColor, RoundedCornerShape(50))
-                                )
-                            }
-                        }
+                        CompareComparisonRowThumbnail(
+                            thumbnailUrl = item.videoA.thumbnailUrl,
+                            borderColor = leftBorderColor,
+                            wins = leftWins,
+                            onClick = onVideoClick?.let { { it(item.videoA) } },
+                            modifier = Modifier.weight(1f)
+                        )
 
                         // Right thumbnail (video B)
-                        Box(
-                            modifier = Modifier.weight(1f),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Surface(
-                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).then(clickB),
-                                shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(2.dp, rightBorderColor),
-                                color = MaterialTheme.colorScheme.surface
-                            ) {
-                                Box(modifier = Modifier.padding(2.dp)) {
-                                    AsyncImage(
-                                        model = item.videoB.thumbnailUrl,
-                                        contentDescription = null,
-                                        placeholder = painterResource(R.drawable.placeholder_thumbnail_video),
-                                        error = painterResource(R.drawable.placeholder_thumbnail_video),
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .aspectRatio(16f / 9f)
-                                            .clip(RoundedCornerShape(6.dp))
-                                    )
-                                }
-                            }
-                            if (rightWins) {
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .offset(y = 6.dp)
-                                        .fillMaxWidth(0.4f)
-                                        .height(3.dp)
-                                        .background(winnerColor, RoundedCornerShape(50))
-                                )
-                            }
-                        }
-                    }
-
-                    // VS badge
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .background(winnerColor, RoundedCornerShape(50))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.compare_vs),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 9.sp
-                            ),
-                            color = Color(0xFF1B1B1B)
+                        CompareComparisonRowThumbnail(
+                            thumbnailUrl = item.videoB.thumbnailUrl,
+                            borderColor = rightBorderColor,
+                            wins = rightWins,
+                            onClick = onVideoClick?.let { { it(item.videoB) } },
+                            modifier = Modifier.weight(1f)
                         )
                     }
+
+                    CompareComparisonRowVsBadge(modifier = Modifier.align(Alignment.Center))
                 }
             }
 
@@ -286,6 +214,72 @@ internal fun CompareComparisonRow(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun CompareComparisonRowThumbnail(
+    thumbnailUrl: String?,
+    borderColor: Color,
+    wins: Boolean,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    val clickModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    val winnerColor = colorResource(R.color.tournesol_chip_bg_selected)
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).then(clickModifier),
+            shape = RoundedCornerShape(8.dp),
+            border = BorderStroke(2.dp, borderColor),
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Box(modifier = Modifier.padding(2.dp)) {
+                AsyncImage(
+                    model = thumbnailUrl,
+                    contentDescription = null,
+                    placeholder = painterResource(R.drawable.placeholder_thumbnail_video),
+                    error = painterResource(R.drawable.placeholder_thumbnail_video),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .clip(RoundedCornerShape(6.dp))
+                )
+            }
+        }
+        if (wins) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = 6.dp)
+                    .fillMaxWidth(0.4f)
+                    .height(3.dp)
+                    .background(winnerColor, RoundedCornerShape(50))
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompareComparisonRowVsBadge(modifier: Modifier = Modifier) {
+    val winnerColor = colorResource(R.color.tournesol_chip_bg_selected)
+    Box(
+        modifier = modifier
+            .background(winnerColor, RoundedCornerShape(50))
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.compare_vs),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.Bold,
+                fontSize = 9.sp
+            ),
+            color = Color(0xFF1B1B1B)
+        )
     }
 }
 

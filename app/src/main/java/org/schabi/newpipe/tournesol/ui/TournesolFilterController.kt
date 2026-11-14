@@ -4,10 +4,12 @@ import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.OptIn
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.badge.BadgeUtils
+import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.android.material.chip.Chip
 import org.schabi.newpipe.R
 import org.schabi.newpipe.tournesol.TournesolDateRange
@@ -61,6 +63,7 @@ class TournesolFilterController(
         }
     }
 
+    @OptIn(ExperimentalBadgeUtils::class)
     fun onDestroyView() {
         val chip = tournesolHeaderView?.findViewById<Chip>(R.id.chip_advanced)
         val badge = advancedBadge
@@ -71,6 +74,7 @@ class TournesolFilterController(
         tournesolHeaderView = null
     }
 
+    @OptIn(ExperimentalBadgeUtils::class)
     private fun setupTournesolHeader(rootView: View) {
         val headerContainer = rootView.findViewById<ViewGroup>(R.id.kiosk_header_container)
             ?: return

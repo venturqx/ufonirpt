@@ -9,8 +9,6 @@
     <color name="tournesol_surface_band">#F3EBE9</color>
     <color name="tournesol_chip_bg_unselected">#EBE1DF</color>
     <color name="tournesol_overlay_surface">@color/light_background_color</color>
-    <color name="tournesol_overlay_card">#F7EFED</color>
-    <color name="tournesol_overlay_outline">#D8CECC</color>
     <color name="tournesol_outline">#D8CECC</color>
 
     <color name="tournesol_content">#000000</color>
