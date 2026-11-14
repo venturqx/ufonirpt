@@ -34,6 +34,12 @@ configure<LibraryExtension> {
         }
     }
 
+    buildTypes {
+        debug {
+            enableUnitTestCoverage = providers.gradleProperty("coverage").isPresent
+        }
+    }
+
     compileOptions {
         // TournesolAuthManager uses java.time, which needs desugaring below API 26
         isCoreLibraryDesugaringEnabled = true

@@ -101,6 +101,7 @@ configure<ApplicationExtension> {
     buildTypes {
         debug {
             isDebuggable = true
+            enableUnitTestCoverage = providers.gradleProperty("coverage").isPresent
 
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
