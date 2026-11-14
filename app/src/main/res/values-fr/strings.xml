@@ -935,8 +935,8 @@
     <string name="compare_no_comparisons_available">Aucune comparaison disponible</string>
     <string name="compare_see_history">Vos comparaisons</string>
     <string name="compare_you_submitted">Vous avez envoyé %1$d comparaisons.</string>
-    <string name="compare_greeting">Salut %1$s,</string>
-    <string name="compare_greeting_comparisons">Vous avez fait %1$d comparaisons !</string>
+    <string name="compare_greeting">Salut %1$s</string>
+    <string name="compare_greeting_comparisons">%1$d comparaisons</string>
     <string name="compare_login_prompt">Vous devez vous connecter pour comparer :</string>
     <string name="compare_randomize_left">Vidéo aléatoire à gauche</string>
     <string name="compare_randomize_right">Vidéo aléatoire à droite</string>
@@ -975,8 +975,8 @@
     <string name="compare_playing">En lecture</string>
     <string name="compare_cancel">ANNULER</string>
     <string name="compare_slide_up_to_cancel">Glissez vers le haut pour %1$s.</string>
-    <string name="compare_goal_daily">Votre objectif du jour</string>
-    <string name="compare_goal_weekly">Collectif hebdomadaire</string>
+    <string name="compare_goal_daily">Vous aujourd\'hui</string>
+    <string name="compare_goal_weekly">Tous cette semaine</string>
     <string name="compare_submit_extras">TOUT ENVOYER</string>
     <string name="compare_resubmit_extras">RENVOYER</string>
     <string name="compare_submitting_extras">ENVOI…</string>

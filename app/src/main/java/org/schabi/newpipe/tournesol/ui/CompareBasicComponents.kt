@@ -8,7 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -25,11 +23,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,21 +45,13 @@ private const val GOAL_RING_MAX_FONT_GROWTH = 1.4f
 
 @Composable
 private fun GoalRing(
-    current: Int,
+    current: Int?,
     goal: Int,
     label: String,
     ringColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
     modifier: Modifier = Modifier
 ) {
-    val progress = current.toFloat() / goal
-    val emoji = when {
-        progress > 1.25f -> "\u2764\uFE0F\u200D\uD83D\uDD25"
-        progress > 1f -> "\uD83E\uDD73\uD83C\uDF89"
-        progress > 0.75f -> "\uD83C\uDF3B"
-        progress > 0.5f -> "\uD83C\uDF37"
-        progress > 0.25f -> "\uD83C\uDF40"
-        else -> "\uD83C\uDF31"
-    }
+    val progress = (current ?: 0).toFloat() / goal
 
     val scale = LocalCompareScale.current
     val animatedProgress by animateFloatAsState(
@@ -66,21 +59,27 @@ private fun GoalRing(
         animationSpec = tween(durationMillis = 600, easing = LinearOutSlowInEasing),
         label = "goalRing"
     )
-    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-    val fontGrowth = LocalDensity.current.fontScale.coerceIn(1f, GOAL_RING_MAX_FONT_GROWTH)
+    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    val density = LocalDensity.current
+    val ringSize = 44.dp * scale * density.fontScale.coerceIn(1f, GOAL_RING_MAX_FONT_GROWTH)
+    val valueSize = with(density) { (ringSize * 0.3f).toSp() }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.width(104.dp * scale * fontGrowth)
+        modifier = modifier.semantics(mergeDescendants = true) {}
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Canvas(modifier = Modifier.size(72.dp * scale)) {
-                val stroke = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
+            Canvas(modifier = Modifier.size(ringSize)) {
+                val stroke = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
+                val arcTopLeft = Offset(stroke.width / 2, stroke.width / 2)
+                val arcSize = Size(size.width - stroke.width, size.height - stroke.width)
                 drawArc(
                     color = trackColor,
                     startAngle = -90f,
                     sweepAngle = 360f,
                     useCenter = false,
+                    topLeft = arcTopLeft,
+                    size = arcSize,
                     style = stroke
                 )
                 drawArc(
@@ -88,33 +87,27 @@ private fun GoalRing(
                     startAngle = -90f,
                     sweepAngle = animatedProgress * 360f,
                     useCenter = false,
+                    topLeft = arcTopLeft,
+                    size = arcSize,
                     style = stroke
                 )
             }
             Text(
-                text = emoji,
-                fontSize = 26.sp * scale
+                text = current?.toString() ?: "\u2013",
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = if (progress >= 1f) ringColor else MaterialTheme.colorScheme.onSurface,
+                fontSize = valueSize,
+                maxLines = 1
             )
         }
-        Spacer(modifier = Modifier.height(6.dp * scale))
-        Text(
-            text = "$current / $goal",
-            style = MaterialTheme.typography.labelLarge.copy(
-                fontWeight = FontWeight.Bold
-            ),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-            fontSize = 15.sp * scale,
-            lineHeight = 18.sp * scale
-        )
+        Spacer(modifier = Modifier.height(4.dp * scale))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-            fontSize = 13.sp * scale,
-            lineHeight = 16.sp * scale,
-            textAlign = TextAlign.Center,
-            minLines = 2,
-            maxLines = 2
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
         )
     }
 }
@@ -130,20 +123,20 @@ internal fun UserGreetingBanner(
 ) {
     val scale = LocalCompareScale.current
     if (username != null) {
-        FlowRow(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp * scale)
+                .padding(vertical = 8.dp * scale),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp * scale)
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .align(Alignment.CenterVertically)
-            ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.compare_greeting, username),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 if (comparisonCount != null) {
                     Text(
@@ -154,25 +147,20 @@ internal fun UserGreetingBanner(
                 }
             }
             Row(
-                modifier = Modifier.align(Alignment.CenterVertically),
                 verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(12.dp * scale)
+                horizontalArrangement = Arrangement.spacedBy(16.dp * scale)
             ) {
-                if (dailyComparisons != null) {
-                    GoalRing(
-                        current = dailyComparisons,
-                        goal = DAILY_GOAL,
-                        label = stringResource(R.string.compare_goal_daily),
-                        ringColor = MaterialTheme.colorScheme.tertiary
-                    )
-                }
-                if (weeklyComparisons != null) {
-                    GoalRing(
-                        current = weeklyComparisons,
-                        goal = WEEKLY_GOAL,
-                        label = stringResource(R.string.compare_goal_weekly)
-                    )
-                }
+                GoalRing(
+                    current = dailyComparisons,
+                    goal = DAILY_GOAL,
+                    label = stringResource(R.string.compare_goal_daily),
+                    ringColor = MaterialTheme.colorScheme.tertiary
+                )
+                GoalRing(
+                    current = weeklyComparisons,
+                    goal = WEEKLY_GOAL,
+                    label = stringResource(R.string.compare_goal_weekly)
+                )
             }
         }
     } else {

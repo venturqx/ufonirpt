@@ -513,8 +513,8 @@
     <string name="compare_thumbnail_description">Video thumbnail</string>
     <string name="compare_login_required">Tournesol login required</string>
     <string name="compare_session_expired">Session expired. Please log in again.</string>
-    <string name="compare_greeting">Hi %1$s,</string>
-    <string name="compare_greeting_comparisons">You\'ve made %1$d comparisons!</string>
+    <string name="compare_greeting">Hi %1$s</string>
+    <string name="compare_greeting_comparisons">%1$d comparisons</string>
     <string name="compare_login_prompt">You need to login to compare:</string>
     <string name="compare_service_not_supported">Service not supported</string>
     <string name="compare_submitted">Comparison submitted</string>
@@ -555,8 +555,8 @@
     <string name="compare_playing">Playing</string>
     <string name="compare_cancel">CANCEL</string>
     <string name="compare_slide_up_to_cancel">Slide up to %1$s.</string>
-    <string name="compare_goal_daily">Your daily</string>
-    <string name="compare_goal_weekly">Weekly collective</string>
+    <string name="compare_goal_daily">You today</string>
+    <string name="compare_goal_weekly">All this week</string>
     <string name="compare_submit_extras">SUBMIT ALL</string>
     <string name="compare_resubmit_extras">RESUBMIT</string>
     <string name="compare_submitting_extras">SUBMITTING…</string>
