@@ -39,6 +39,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -55,6 +56,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -78,6 +80,7 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.abs
 import org.schabi.newpipe.R
 import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CriteriaScore
@@ -595,17 +598,32 @@ private fun Modifier.sliderDragGesture(hostView: View, controller: SliderDragCon
         if (controller.isSubmitting()) {
             return@awaitEachGesture
         }
-        hostView.parent?.requestDisallowInterceptTouchEvent(true)
         val left = SLIDER_SIDE_PADDING.toPx()
         val right = size.width - left
         fun xToScore(x: Float): Int = positionToScore(x, left, right)
+        var verticalLocked = false
+        val slopChange = awaitTouchSlopOrCancellation(down.id) { change, overSlop ->
+            if (!verticalLocked && abs(overSlop.x) > abs(overSlop.y)) {
+                change.consume()
+            } else {
+                verticalLocked = true
+            }
+        }
+        val isTap = slopChange == null && !verticalLocked &&
+            currentEvent.changes.any { it.id == down.id && it.changedToUp() }
+        if (slopChange == null && !isTap) {
+            return@awaitEachGesture
+        }
         val scoreBeforeDrag = controller.latestScore()
-        var finalScore = xToScore(down.position.x)
+        var finalScore = xToScore((slopChange ?: down).position.x)
         val newTouched = controller.start(finalScore)
-        drag(down.id) { change ->
-            finalScore = xToScore(change.position.x)
-            controller.move(finalScore, inCancelZone = change.position.y < 0f)
-            change.consume()
+        if (slopChange != null) {
+            hostView.parent?.requestDisallowInterceptTouchEvent(true)
+            drag(slopChange.id) { change ->
+                finalScore = xToScore(change.position.x)
+                controller.move(finalScore, inCancelZone = change.position.y < 0f)
+                change.consume()
+            }
         }
         controller.release(scoreBeforeDrag, finalScore, newTouched)
     }
@@ -679,15 +697,11 @@ private fun QualifierRow(
             .padding(horizontal = 32.dp),
         contentAlignment = Alignment.Center
     ) {
-        if (showCancel) {
-            Text(
-                text = stringResource(R.string.compare_cancel),
-                color = rightColor,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-        } else {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (showCancel) 0f else 1f)
+        ) {
             Text(
                 text = line.leftArrow,
                 color = leftColor,
@@ -704,7 +718,7 @@ private fun QualifierRow(
                         modifier = Modifier
                             .padding(start = 2.dp)
                             .clip(CircleShape)
-                            .clickable(onClick = onToggleDescription)
+                            .clickable(enabled = !showCancel, onClick = onToggleDescription)
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
@@ -721,6 +735,15 @@ private fun QualifierRow(
                 color = rightColor,
                 fontSize = 13.sp,
                 modifier = Modifier.align(Alignment.CenterEnd)
+            )
+        }
+        if (showCancel) {
+            Text(
+                text = stringResource(R.string.compare_cancel),
+                color = rightColor,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
             )
         }
     }
