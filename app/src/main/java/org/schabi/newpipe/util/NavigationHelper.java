@@ -179,6 +179,18 @@ public final class NavigationHelper {
         ContextCompat.startForegroundService(context, intent);
     }
 
+    public static void playOnPcSync(final Context context, final PlayQueue queue) {
+        Toast.makeText(context, R.string.pc_sync_started, Toast.LENGTH_SHORT).show();
+
+        // the audio keeps playing in background, so that the screen can be turned off
+        final Intent intent = getPlayerIntent(context, PlayerService.class, queue,
+                PlayerIntentType.AllOthers)
+                .putExtra(Player.PLAYER_TYPE, PlayerType.BACKGROUND)
+                .putExtra(Player.RESUME_PLAYBACK, true)
+                .putExtra(Player.PC_SYNC, true);
+        ContextCompat.startForegroundService(context, intent);
+    }
+
     /* ENQUEUE */
     public static void enqueueOnPlayer(final Context context,
                                        final PlayQueue queue,

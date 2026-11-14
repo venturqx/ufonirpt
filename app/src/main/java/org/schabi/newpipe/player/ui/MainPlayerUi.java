@@ -25,19 +25,23 @@ import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.InputType;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
@@ -55,6 +59,7 @@ import org.schabi.newpipe.info_list.StreamSegmentAdapter;
 import org.schabi.newpipe.info_list.StreamSegmentItem;
 import org.schabi.newpipe.ktx.AnimationType;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
+import org.schabi.newpipe.player.PcSyncManager;
 import org.schabi.newpipe.player.Player;
 import org.schabi.newpipe.player.event.PlayerServiceEventListener;
 import org.schabi.newpipe.player.gesture.BasePlayerGestureListener;
@@ -173,6 +178,12 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                         .ifPresent(fragmentManager ->
                                 PlaylistDialog.showForPlayQueue(player, fragmentManager)));
 
+        binding.pcSync.setOnClickListener(makeOnClickListener(this::onPcSyncClicked));
+        binding.pcSync.setOnLongClickListener(v -> {
+            onPcSyncLongClicked();
+            return true;
+        });
+
         settingsContentObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
             @Override
             public void onChange(final boolean selfChange) {
@@ -201,6 +212,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.queueButton.setOnClickListener(null);
         binding.segmentsButton.setOnClickListener(null);
         binding.addToPlaylistButton.setOnClickListener(null);
+        binding.pcSync.setOnClickListener(null);
+        binding.pcSync.setOnLongClickListener(null);
 
         context.getContentResolver().unregisterContentObserver(settingsContentObserver);
 
@@ -286,6 +299,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.moreOptionsButton.setImageDrawable(AppCompatResources.getDrawable(context,
                 R.drawable.ic_expand_more));
         binding.share.setVisibility(View.VISIBLE);
+        binding.pcSync.setVisibility(View.VISIBLE);
+        updatePcSyncButton();
         binding.openInBrowser.setVisibility(View.VISIBLE);
         binding.switchMute.setVisibility(View.VISIBLE);
         binding.playerCloseButton.setVisibility(isFullscreen ? View.GONE : View.VISIBLE);
@@ -423,6 +438,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         if (isFullscreen) {
             exitFullscreen();
         }
+        updatePcSyncButton();
     }
     //endregion
 
@@ -517,6 +533,49 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.playWithKodi.setVisibility(playQueue != null && playQueue.getItem() != null
                 && KoreUtils.shouldShowPlayWithKodi(context, playQueue.getItem().getServiceId())
                 ? View.VISIBLE : View.GONE);
+    }
+
+    private void updatePcSyncButton() {
+        if (player.getPcSyncManager().isEnabled()) {
+            binding.pcSync.setColorFilter(
+                    ContextCompat.getColor(context, R.color.dark_settings_accent_color));
+        } else {
+            binding.pcSync.clearColorFilter();
+        }
+    }
+
+    private void onPcSyncClicked() {
+        final PcSyncManager pcSync = player.getPcSyncManager();
+        if (pcSync.isEnabled()) {
+            pcSync.setEnabled(false);
+            updatePcSyncButton();
+            return;
+        }
+
+        @Nullable final PlayQueue playQueue = player.getPlayQueue();
+        if (playQueue == null) {
+            return;
+        }
+
+        player.setRecovery();
+        NavigationHelper.playOnPcSync(context, playQueue);
+    }
+
+    private void onPcSyncLongClicked() {
+        getParentActivity().ifPresent(activity -> {
+            final PcSyncManager pcSync = player.getPcSyncManager();
+            final EditText input = new EditText(activity);
+            input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+            input.setHint(PcSyncManager.DEFAULT_HOST);
+            input.setText(pcSync.getHost());
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.pc_sync_host_title)
+                    .setView(input)
+                    .setPositiveButton(R.string.ok, (dialog, which) ->
+                            pcSync.setHost(input.getText().toString()))
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+        });
     }
     //endregion
 

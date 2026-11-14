@@ -580,7 +580,7 @@ class VideoDetailFragment :
         )
         binding.detailControlsPopup.setOnLongClickListener(
             makeOnLongClickListener { info ->
-                openPopupPlayer(true)
+                openPcSyncPlayer()
             }
         )
         binding.detailControlsDownload.setOnLongClickListener(
@@ -1272,6 +1272,21 @@ class VideoDetailFragment :
         } else {
             replaceQueueIfUserConfirms { NavigationHelper.playOnPopupPlayer(activity, queue, true) }
         }
+    }
+
+    private fun openPcSyncPlayer() {
+        // See UI changes while remote playQueue changes
+        if (player == null) {
+            PlayerHolder.startService(false, this)
+        } else {
+            // FIXME Workaround #7427
+            player?.setRecovery()
+        }
+
+        toggleFullscreenIfInFullscreenMode()
+
+        val queue = setupPlayQueueForIntent(false)
+        replaceQueueIfUserConfirms { NavigationHelper.playOnPcSync(activity, queue) }
     }
 
     /**

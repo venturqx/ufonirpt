@@ -1,0 +1,11 @@
+[Unit]
+Description=NewPipe "Watch on PC" mpv companion daemon
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/env python3 %h/.local/bin/newpipe_mpv_daemon.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

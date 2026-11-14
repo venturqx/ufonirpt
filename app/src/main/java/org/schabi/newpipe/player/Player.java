@@ -171,6 +171,7 @@ public final class Player implements PlaybackListener, Listener {
     public static final String PLAYER_TYPE = "player_type";
     public static final String PLAYER_INTENT_TYPE = "player_intent_type";
     public static final String PLAYER_INTENT_DATA = "player_intent_data";
+    public static final String PC_SYNC = "pc_sync";
 
     /*//////////////////////////////////////////////////////////////////////////
     // Time constants
@@ -225,6 +226,9 @@ public final class Player implements PlaybackListener, Listener {
     private final AudioPlaybackResolver audioResolver;
 
     private final PlayerService service; //TODO try to remove and replace everything with context
+
+    @NonNull
+    private final PcSyncManager pcSyncManager;
 
     /*//////////////////////////////////////////////////////////////////////////
     // Player states
@@ -291,6 +295,7 @@ public final class Player implements PlaybackListener, Listener {
         context = service;
         prefs = PreferenceManager.getDefaultSharedPreferences(context);
         recordManager = new HistoryRecordManager(context);
+        pcSyncManager = new PcSyncManager(this);
 
         setupBroadcastReceiver();
 
@@ -361,6 +366,10 @@ public final class Player implements PlaybackListener, Listener {
         // when playing from a timestamp, keep the current player as-is.
         if (playerIntentType != PlayerIntentType.TimestampChange) {
             playerType = IntentCompat.getSerializableExtra(intent, PLAYER_TYPE, PlayerType.class);
+        }
+        if (playerIntentType == PlayerIntentType.AllOthers) {
+            // starting any player other than the PC one would show the video in two places
+            pcSyncManager.setEnabled(intent.getBooleanExtra(PC_SYNC, false));
         }
         initUIsForCurrentPlayerType();
         isAudioOnly = audioPlayerSelected();
@@ -637,6 +646,7 @@ public final class Player implements PlaybackListener, Listener {
                 .setUsePlatformDiagnostics(false)
                 .build();
         simpleExoPlayer.addListener(this);
+        simpleExoPlayer.addListener(pcSyncManager);
         simpleExoPlayer.setPlayWhenReady(playOnReady);
         simpleExoPlayer.setSeekParameters(PlayerHelper.getSeekParameters(context));
         simpleExoPlayer.setWakeMode(C.WAKE_MODE_NETWORK);
@@ -673,6 +683,7 @@ public final class Player implements PlaybackListener, Listener {
 
         if (!exoPlayerIsNull()) {
             simpleExoPlayer.removeListener(this);
+            simpleExoPlayer.removeListener(pcSyncManager);
             simpleExoPlayer.stop();
             simpleExoPlayer.release();
         }
@@ -704,6 +715,7 @@ public final class Player implements PlaybackListener, Listener {
         saveStreamProgressState();
         setRecovery();
         stopActivityBinding();
+        pcSyncManager.setEnabled(false);
 
         destroyPlayer();
         unregisterBroadcastReceiver();
@@ -1255,6 +1267,7 @@ public final class Player implements PlaybackListener, Listener {
             return;
         }
 
+        pcSyncManager.setEnabled(false);
         UIs.call(PlayerUi::onCompleted);
 
         if (playQueue.getIndex() < playQueue.size() - 1) {
@@ -2439,6 +2452,11 @@ public final class Player implements PlaybackListener, Listener {
 
     public PlayerService getService() {
         return service;
+    }
+
+    @NonNull
+    public PcSyncManager getPcSyncManager() {
+        return pcSyncManager;
     }
 
     public boolean isAudioOnly() {
