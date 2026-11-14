@@ -915,7 +915,9 @@
     <string name="tournesol_detail_comparisons">%1$d comparaisons</string>
     <string name="tournesol_detail_scores_header">Scores</string>
     <string name="tournesol_detail_criteria_header">Critères</string>
-    <string name="tournesol_detail_not_rated">Pas encore évalué sur Tournesol</string>
+    <string name="tournesol_detail_no_comparisons">Aucune comparaison pour l\’instant</string>
+    <string name="tournesol_detail_be_first">Soyez parmi les premiers à comparer cette vidéo</string>
+    <string name="tournesol_detail_compare_it">Comparer</string>
     <string name="tournesol_detail_load_error">Impossible de charger le score Tournesol</string>
     <string name="tournesol_criteria_reliability">Fiable et non trompeuse</string>
     <string name="tournesol_criteria_importance">Importante et utile</string>

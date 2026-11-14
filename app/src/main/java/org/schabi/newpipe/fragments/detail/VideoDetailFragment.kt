@@ -930,6 +930,14 @@ class VideoDetailFragment :
         ensureSelectedTabContentLoaded()
     }
 
+    fun selectCompareTab() {
+        if (nullableBinding == null || !::pageAdapter.isInitialized) return
+        val position = pageAdapter.getItemPositionByTitle(TOURNESOL_TAB_TAG)
+        if (position != -1) {
+            binding.viewPager.setCurrentItem(position)
+        }
+    }
+
     private var compareContentHeightPx = 0
 
     /**

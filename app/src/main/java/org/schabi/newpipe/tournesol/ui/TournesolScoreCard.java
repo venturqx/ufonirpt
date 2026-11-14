@@ -85,6 +85,7 @@ public class TournesolScoreCard extends LinearLayout {
     private LinearLayout tournesolScoreRow;
     private LinearLayout tournesolScoreSkeleton;
     private View tournesolCriteriaSkeleton;
+    private LinearLayout tournesolCriteriaEmpty;
     private TextView tournesolStatusText;
     private TextView tournesolStatusRetry;
 
@@ -92,6 +93,8 @@ public class TournesolScoreCard extends LinearLayout {
     private TournesolVideoRef video;
     @Nullable
     private RatingListener ratingListener;
+    @Nullable
+    private Runnable compareListener;
     private ValueAnimator skeletonPulse;
 
     public TournesolScoreCard(final Context context) {
@@ -127,6 +130,12 @@ public class TournesolScoreCard extends LinearLayout {
         tournesolScoreRow = findViewById(R.id.tournesol_score_row);
         tournesolScoreSkeleton = findViewById(R.id.tournesol_score_skeleton);
         tournesolCriteriaSkeleton = findViewById(R.id.tournesol_criteria_skeleton);
+        tournesolCriteriaEmpty = findViewById(R.id.tournesol_criteria_empty);
+        findViewById(R.id.tournesol_compare_it).setOnClickListener(v -> {
+            if (compareListener != null) {
+                compareListener.run();
+            }
+        });
         initSkeleton();
         tournesolStatusText = findViewById(R.id.tournesol_status_text);
         tournesolStatusRetry = findViewById(R.id.tournesol_status_retry);
@@ -137,6 +146,21 @@ public class TournesolScoreCard extends LinearLayout {
         if (video != null && ratingListener != null) {
             bind(video, ratingListener);
         }
+    }
+
+    public void setOnCompareClickListener(@Nullable final Runnable listener) {
+        this.compareListener = listener;
+    }
+
+    private void showNotRated() {
+        hideSkeleton();
+        tournesolScoreValue.setText("—");
+        tournesolContributors.setText(R.string.tournesol_detail_no_comparisons);
+        tournesolComparisons.setVisibility(GONE);
+        tournesolStatusRow.setVisibility(GONE);
+        tournesolInfoSection.setVisibility(VISIBLE);
+        tournesolCriteriaEmpty.setVisibility(VISIBLE);
+        tournesolCriteriaSection.setVisibility(VISIBLE);
     }
 
     private void showStatus(@StringRes final int messageRes, final boolean retryable) {
@@ -197,6 +221,8 @@ public class TournesolScoreCard extends LinearLayout {
 
         tournesolInfoSection.setVisibility(GONE);
         tournesolCriteriaSection.setVisibility(GONE);
+        tournesolCriteriaEmpty.setVisibility(GONE);
+        tournesolComparisons.setVisibility(VISIBLE);
         tournesolLollipopContainer.removeAllViews();
         tournesolLollipopContainer.setVisibility(GONE);
         tournesolDistributionContainer.removeAllViews();
@@ -251,7 +277,7 @@ public class TournesolScoreCard extends LinearLayout {
                 .subscribe(
                         this::displayTournesolInfo,
                         throwable -> showStatus(R.string.tournesol_detail_load_error, true),
-                        () -> showStatus(R.string.tournesol_detail_not_rated, false)
+                        this::showNotRated
                 )
         );
     }

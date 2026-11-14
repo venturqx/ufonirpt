@@ -480,7 +480,9 @@
     <string name="tournesol_detail_comparisons">%1$d comparisons</string>
     <string name="tournesol_detail_scores_header">Scores</string>
     <string name="tournesol_detail_criteria_header">Criteria</string>
-    <string name="tournesol_detail_not_rated">Not rated on Tournesol yet</string>
+    <string name="tournesol_detail_no_comparisons">No comparisons yet</string>
+    <string name="tournesol_detail_be_first">Be among the first to compare this video</string>
+    <string name="tournesol_detail_compare_it">Compare it</string>
     <string name="tournesol_detail_load_error">Couldn\'t load the Tournesol score</string>
     <string name="tournesol_criteria_reliability">Reliable &amp; not misleading</string>
     <string name="tournesol_criteria_importance">Important &amp; actionable</string>

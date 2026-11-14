@@ -25,6 +25,7 @@ class TournesolScoresFragment : Fragment() {
         val video = arguments?.serializable<TournesolVideoRef>(KEY_VIDEO) ?: return
         val scoreCard = view.findViewById<TournesolScoreCard>(R.id.tournesol_score_card)
         val detailFragment = parentFragment as? VideoDetailFragment
+        scoreCard.setOnCompareClickListener { detailFragment?.selectCompareTab() }
         scoreCard.bind(video) { hasInsufficientReason, score ->
             detailFragment?.updateTournesolDetailIcon(hasInsufficientReason, score)
         }
