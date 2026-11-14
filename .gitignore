@@ -38,3 +38,6 @@ node_modules/
 *.log
 release.jks
 test*.png
+
+.screens/
+__pycache__/

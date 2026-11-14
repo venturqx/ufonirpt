@@ -1,41 +1,25 @@
 # Ufonirpt
 
-Unofficial fork of NewPipe integrating recommendations powered by Tournesol.
-This application is not affiliated with or endorsed by the NewPipe project nor the Tournesol project.
+A fork of [NewPipe](https://github.com/TeamNewPipe/NewPipe) with recommendations from [Tournesol](https://tournesol.app).
+
+Unofficial. Not affiliated with or endorsed by NewPipe or Tournesol.
 
 ![Screenshots](assets/ufonirpt-screens.png)
 
 ## Build
 
-1) Clone with submodules:
+Needs JDK 21 and the Android SDK.
 
 ```bash
 git clone --recurse-submodules https://github.com/venturqx/ufonirpt.git
-```
-
-2) Build a debug APK:
-
-```bash
+cd ufonirpt
 ./gradlew :app:assembleDebug
 ```
 
-Note: Gradle - JDK Eclipse Temurin 17
+The APK ends up in `app/build/outputs/apk/debug/`.
 
-## Submodules
-
-This repo vendors the extractor as a git submodule at `./NewPipeExtractor`.
-After cloning, run:
-
-```bash
-git submodule update --init --recursive
-```
-
-## Fork and attribution
-
-This project is a fork of NewPipe and remains licensed under GPL-3.0-or-later.
-It uses a fork of NewPipeExtractor and the Tournesol API (subject to its terms
-of service). See `NOTICE` for details.
+If you cloned without `--recurse-submodules`, run `git submodule update --init --recursive` to fetch the extractor fork in `NewPipeExtractor/`.
 
 ## License
 
-Licensed under GPL-3.0-or-later. See `LICENSE`.
+GPL-3.0-or-later, same as NewPipe. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

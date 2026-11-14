@@ -6,5 +6,5 @@ licensed under GPL-3.0-or-later.
 It uses NewPipeExtractor (https://github.com/TeamNewPipe/NewPipeExtractor),
 licensed under GPL-3.0-or-later.
 
-It uses the Tournesol API (https://tournesol.app). Use of the API is subject to
-Tournesol's terms of service and any applicable usage limits.
+It uses the Tournesol API (https://tournesol.app), which is covered by
+Tournesol's terms of service (https://tournesol.app/about/terms-of-service).
