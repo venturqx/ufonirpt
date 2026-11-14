@@ -47,6 +47,7 @@ internal class CompareViewModel(
         state = state,
         video = video,
         store = CompareScoreStore.shared(application),
+        rateLater = RateLaterStore.shared(application),
         userInfo = userInfo,
         host = host
     )

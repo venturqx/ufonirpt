@@ -89,6 +89,16 @@ internal class InMemoryScoreBackend : CompareScoreBackend {
     }
 }
 
+internal class InMemoryRateLaterBackend : RateLaterBackend {
+    private var json: String? = null
+
+    override fun read() = json
+
+    override fun write(json: String) {
+        this.json = json
+    }
+}
+
 internal class FakeTournesolServer : Interceptor {
     private class Reply(val code: Int, val body: String, val failure: IOException? = null)
 

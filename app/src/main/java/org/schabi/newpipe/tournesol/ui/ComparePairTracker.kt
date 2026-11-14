@@ -12,6 +12,7 @@ import org.schabi.newpipe.tournesol.scoresWithCriterion
 internal class ComparePairTracker(
     private val state: CompareUiState,
     private val store: CompareScoreStore,
+    private val rateLater: RateLaterStore,
     private val uidOf: (url: String, serviceId: Int) -> String?
 ) {
     private var selection: ComparePairSelection? = null
@@ -35,6 +36,13 @@ internal class ComparePairTracker(
     }
 
     fun isSubmitted(key: CompareKey): Boolean = store.isSubmitted(key)
+
+    fun isCompared(selection: ComparePairSelection): Boolean {
+        val key = compareKeyFor(selection, uidOf) ?: return false
+        return store.isSubmitted(key) || store.isSubmitted(CompareKey(key.entityB, key.entityA))
+    }
+
+    fun comparisonCount(url: String, serviceId: Int): Int = uidOf(url, serviceId)?.let(store::comparisonCount) ?: 0
 
     fun reload() {
         state.score = 0
@@ -91,6 +99,7 @@ internal class ComparePairTracker(
 
     private fun markSubmitted(key: CompareKey) {
         store.markSubmitted(key)
+        rateLater.onCompared(key)
         if (this.key == key) {
             state.submitted = true
         }

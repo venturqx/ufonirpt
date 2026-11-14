@@ -107,6 +107,18 @@ class CompareScoreStore(private val backend: CompareScoreBackend) {
     fun isSubmitted(key: CompareKey): Boolean = key in submitted
 
     @Synchronized
+    fun hasComparisonWith(uid: String): Boolean = submitted.any { it.entityA == uid || it.entityB == uid }
+
+    @Synchronized
+    fun comparisonCount(uid: String): Int = submitted.mapNotNullTo(HashSet()) {
+        when (uid) {
+            it.entityA -> it.entityB
+            it.entityB -> it.entityA
+            else -> null
+        }
+    }.size
+
+    @Synchronized
     fun markSubmitted(key: CompareKey) {
         if (submitted.add(key)) {
             saveSubmitted()

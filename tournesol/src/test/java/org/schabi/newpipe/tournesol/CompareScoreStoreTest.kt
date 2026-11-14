@@ -187,6 +187,18 @@ class CompareScoreStoreTest {
     }
 
     @Test
+    fun `comparisonCount counts distinct opponents on either side`() {
+        val store = CompareScoreStore(FakeBackend())
+        store.markSubmitted(CompareKey("yt:a", "yt:b"))
+        store.markSubmitted(CompareKey("yt:b", "yt:a"))
+        store.markSubmitted(CompareKey("yt:c", "yt:a"))
+
+        assertEquals(2, store.comparisonCount("yt:a"))
+        assertEquals(1, store.comparisonCount("yt:b"))
+        assertEquals(0, store.comparisonCount("yt:d"))
+    }
+
+    @Test
     fun `forget removes the key from both sets and persists only real changes`() {
         val backend = FakeBackend(
             submitted = setOf(PLAIN_STORED, SLASH_STORED),

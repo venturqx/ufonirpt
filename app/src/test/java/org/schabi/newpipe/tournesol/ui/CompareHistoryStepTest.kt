@@ -37,6 +37,19 @@ class CompareHistoryStepTest {
     }
 
     @Test
+    fun `anchored index follows the selected video when the list reorders`() {
+        val reordered = listOf("b", "c", "a", "d").map { historyEntry(it) }
+        assertEquals(2, anchoredHistoryIndex(reordered, 0, historyEntry("a")))
+        assertEquals(3, anchoredHistoryIndex(reordered, 3, historyEntry("d")))
+    }
+
+    @Test
+    fun `anchored index keeps the position when the video is gone or nothing was selected`() {
+        assertEquals(1, anchoredHistoryIndex(entries, 1, historyEntry("z")))
+        assertEquals(1, anchoredHistoryIndex(entries, 1, null))
+    }
+
+    @Test
     fun `distinct index keeps a non-colliding selection`() {
         assertEquals(1, distinctHistoryIndex(entries, 1, historyEntry("c")))
     }
@@ -56,6 +69,21 @@ class CompareHistoryStepTest {
     fun `visible indices skip the avoided video and keep absolute positions`() {
         assertEquals(listOf(0, 2, 3), visibleHistoryIndices(entries, historyEntry("b")))
         assertEquals(listOf(0, 1, 2, 3), visibleHistoryIndices(entries, null))
+    }
+
+    @Test
+    fun `recent indices follow watch date and drop unwatched bookmarks`() {
+        val day = java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z")
+        val current = historyEntry("now", streamId = -9, accessDate = day.plusDays(9))
+        val recent = listOf(
+            current,
+            historyEntry("pinnedOld", streamId = 1, accessDate = day),
+            historyEntry("pinnedUnwatched", streamId = -5, accessDate = day.plusDays(5)),
+            historyEntry("newest", streamId = 2, accessDate = day.plusDays(3)),
+            historyEntry("older", streamId = 3, accessDate = day.plusDays(1))
+        )
+        assertEquals(listOf(0, 3, 4, 1), recentHistoryIndices(recent, recent.indices.toList(), current))
+        assertEquals(listOf(3, 4, 1), recentHistoryIndices(recent, listOf(1, 2, 3, 4), null))
     }
 
     private fun suggestion(url: String) = CompareComparisonVideo(

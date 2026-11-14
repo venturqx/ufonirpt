@@ -48,6 +48,19 @@ internal fun isSameVideo(a: StreamHistoryEntry?, b: StreamHistoryEntry?): Boolea
     a.streamEntity.serviceId == b.streamEntity.serviceId &&
     a.streamEntity.url == b.streamEntity.url
 
+internal class HistoryAnchor {
+    var entries: List<StreamHistoryEntry>? = null
+    var entry: StreamHistoryEntry? = null
+}
+
+internal fun anchoredHistoryIndex(entries: List<StreamHistoryEntry>, index: Int, anchor: StreamHistoryEntry?): Int {
+    if (anchor == null || isSameVideo(entries.getOrNull(index), anchor)) {
+        return index
+    }
+    val moved = entries.indexOfFirst { isSameVideo(it, anchor) }
+    return if (moved >= 0) moved else index
+}
+
 internal fun stepHistoryIndex(
     entries: List<StreamHistoryEntry>,
     from: Int,
@@ -92,6 +105,14 @@ internal fun visibleHistoryIndices(
     entries: List<StreamHistoryEntry>,
     avoid: StreamHistoryEntry?
 ): List<Int> = entries.indices.filter { !isSameVideo(entries[it], avoid) }
+
+internal fun recentHistoryIndices(
+    entries: List<StreamHistoryEntry>,
+    indices: List<Int>,
+    current: StreamHistoryEntry?
+): List<Int> = indices
+    .filter { entries[it].streamId >= 0 || entries[it] === current }
+    .sortedByDescending { entries[it].accessDate }
 
 internal fun distinctHistoryIndex(
     entries: List<StreamHistoryEntry>,

@@ -95,6 +95,12 @@ class CompareUiState {
     internal var history by mutableStateOf<CompareHistoryState>(CompareHistoryState.Loading)
     val historyEntries: List<StreamHistoryEntry>
         get() = history.entries
+
+    fun isPinned(entry: StreamHistoryEntry?): Boolean = entry != null && streamKey(entry) in history.pinned
+
+    fun isBookmarked(entry: StreamHistoryEntry?): Boolean = entry != null && streamKey(entry) in history.bookmarked
+
+    fun noteOf(entry: StreamHistoryEntry): String = history.notes[streamKey(entry)].orEmpty()
     var currentEntry by mutableStateOf<StreamHistoryEntry?>(null)
     var score by mutableIntStateOf(0)
     var extraScores by mutableStateOf(defaultExtraScores())

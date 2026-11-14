@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -49,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,12 +60,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.consumeAllChanges
 import androidx.compose.ui.input.pointer.pointerInput
@@ -80,13 +85,12 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
@@ -101,6 +105,7 @@ import coil3.request.ImageRequest
 import kotlin.math.roundToInt
 import kotlin.random.Random
 import org.schabi.newpipe.R
+import org.schabi.newpipe.database.history.model.StreamHistoryEntry
 import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.ComparePairSelection
 import org.schabi.newpipe.tournesol.CompareRepository
@@ -189,6 +194,18 @@ private fun HistoryStepButtons(
     }
 }
 
+private fun Modifier.pulsingBorder(color: Color, alpha: State<Float>): Modifier = drawWithContent {
+    drawContent()
+    val stroke = 2.dp.toPx()
+    drawRoundRect(
+        color = color.copy(alpha = alpha.value),
+        topLeft = Offset(stroke / 2, stroke / 2),
+        size = Size(size.width - stroke, size.height - stroke),
+        cornerRadius = CornerRadius(10.dp.toPx() - stroke / 2),
+        style = Stroke(stroke)
+    )
+}
+
 @Composable
 private fun WithScores(
     state: CompareUiState,
@@ -215,6 +232,11 @@ internal fun CompareCompactScreen(
     onRandomizeLeft: () -> Unit = {},
     onRandomizeRight: () -> Unit = {},
     onDropSuggestion: (SuggestionSlot) -> Unit = {},
+    onPin: (StreamHistoryEntry) -> Unit = {},
+    onSetNote: (StreamHistoryEntry, String) -> Unit = { _, _ -> },
+    onDeleteBookmark: (StreamHistoryEntry) -> Unit = {},
+    isPairCompared: (ComparePairSelection) -> Boolean = { false },
+    comparisonCountOf: (StreamHistoryEntry) -> Int = { 0 },
     onRetryPair: () -> Unit = {},
     onRetryRecommendations: () -> Unit = {},
     showGreeting: Boolean = true,
@@ -228,7 +250,6 @@ internal fun CompareCompactScreen(
     val bottomContentPadding = if (reserveMiniPlayerSpace) miniPlayerHeight + 12.dp else 0.dp
     val embedInDetail = !reserveMiniPlayerSpace
     val pickerDragScore = remember { mutableStateOf<Int?>(null) }
-    val isDragging by remember { derivedStateOf { pickerDragScore.value != null } }
     val isDraggingLeft by remember { derivedStateOf { (pickerDragScore.value ?: 0) < 0 } }
     val isDraggingRight by remember { derivedStateOf { (pickerDragScore.value ?: 0) > 0 } }
     var showHistoryOverlay by remember { mutableStateOf(false) }
@@ -251,16 +272,30 @@ internal fun CompareCompactScreen(
     val historyPicker = remember { CompareHistoryPicker(Random.Default) }
     var historyOverlayIndex by rememberSaveable { mutableIntStateOf(0) }
     var historyOverlayPage by rememberSaveable { mutableIntStateOf(0) }
+    var overlayBookmarksTab by rememberSaveable {
+        mutableStateOf(
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean("compare_picker_bookmarks_tab", false)
+        )
+    }
+    var noteDialogEntry by remember { mutableStateOf<StreamHistoryEntry?>(null) }
     var activeOverlayTarget by remember { mutableStateOf(OverlayTarget.LEFT) }
-    val overlayEntries = if (activeOverlayTarget == OverlayTarget.RIGHT) {
-        rightEntries
-    } else {
-        leftEntries
+    val leftAnchor = remember { HistoryAnchor() }
+    val rightAnchor = remember { HistoryAnchor() }
+    if (leftAnchor.entries !== leftEntries) {
+        leftAnchor.entries = leftEntries
+        leftHistoryIndex = anchoredHistoryIndex(leftEntries, leftHistoryIndex, leftAnchor.entry)
+    }
+    if (rightAnchor.entries !== rightEntries) {
+        rightAnchor.entries = rightEntries
+        rightHistoryIndex = anchoredHistoryIndex(rightEntries, rightHistoryIndex, rightAnchor.entry)
     }
     val selectedHistoryEntryLeft = leftEntries.getOrNull(leftHistoryIndex)
         ?: leftEntries.firstOrNull()
     val selectedHistoryEntryRight = rightEntries.getOrNull(rightHistoryIndex)
         ?: rightEntries.firstOrNull()
+    leftAnchor.entry = selectedHistoryEntryLeft
+    rightAnchor.entry = selectedHistoryEntryRight
     val suggestedLeft = state.suggestedLeft
     val suggestedRight = state.suggestedRight
     val hasSuggestedLeft = suggestedLeft != null
@@ -269,6 +304,13 @@ internal fun CompareCompactScreen(
     val rightAvoid = selectedHistoryEntryLeft.takeIf { !hasSuggestedLeft }
     val leftStepAvoid = suggestedRight?.let { leftEntries.getOrNull(historyIndexOf(leftEntries, it)) } ?: leftAvoid
     val rightStepAvoid = suggestedLeft?.let { rightEntries.getOrNull(historyIndexOf(rightEntries, it)) } ?: rightAvoid
+    val overlayEntries = remember(activeOverlayTarget, leftEntries, rightEntries, rightAvoid, state.currentEntry) {
+        if (activeOverlayTarget == OverlayTarget.RIGHT) {
+            rightEntries + listOfNotNull(rightAvoid.takeIf { it === state.currentEntry })
+        } else {
+            leftEntries
+        }
+    }
     val leftStepDown = stepDownIndex(leftEntries, leftHistoryIndex, suggestedLeft, leftStepAvoid)
     val rightStepDown = stepDownIndex(rightEntries, rightHistoryIndex, suggestedRight, rightStepAvoid)
     val leftStepUp = stepUpIndex(leftEntries, leftHistoryIndex, suggestedLeft, leftStepAvoid)
@@ -292,6 +334,11 @@ internal fun CompareCompactScreen(
         currentEntry != null &&
         selectedHistoryEntryRight.streamEntity.serviceId == currentEntry.streamEntity.serviceId &&
         selectedHistoryEntryRight.streamEntity.url == currentEntry.streamEntity.url
+    val playingPulse = if (isLeftCurrent || isRightCurrent) {
+        rememberPlayingPulse()
+    } else {
+        null
+    }
     val leftStreamId = selectedHistoryEntryLeft?.streamId
     val rightStreamId = selectedHistoryEntryRight?.streamId
     var lastLeftStreamId by remember { mutableStateOf(leftStreamId) }
@@ -604,9 +651,16 @@ internal fun CompareCompactScreen(
                                                                             }
                                                                         }
                                                                     }
+                                                                )
+                                                                .then(
+                                                                    if (isLeftCurrent && playingPulse != null) {
+                                                                        Modifier.pulsingBorder(Color(0xFF42A5F5), playingPulse)
+                                                                    } else {
+                                                                        Modifier
+                                                                    }
                                                                 ),
                                                             shape = RoundedCornerShape(10.dp),
-                                                            border = BorderStroke(2.dp, Color(0xFF42A5F5)),
+                                                            border = if (isLeftCurrent) null else BorderStroke(2.dp, Color(0xFF42A5F5)),
                                                             color = MaterialTheme.colorScheme.surface
                                                         ) {
                                                             Box(
@@ -686,9 +740,16 @@ internal fun CompareCompactScreen(
                                                                             }
                                                                         }
                                                                     }
+                                                                )
+                                                                .then(
+                                                                    if (isRightCurrent && playingPulse != null) {
+                                                                        Modifier.pulsingBorder(Color(0xFFE57373), playingPulse)
+                                                                    } else {
+                                                                        Modifier
+                                                                    }
                                                                 ),
                                                             shape = RoundedCornerShape(10.dp),
-                                                            border = BorderStroke(2.dp, Color(0xFFE57373)),
+                                                            border = if (isRightCurrent) null else BorderStroke(2.dp, Color(0xFFE57373)),
                                                             color = MaterialTheme.colorScheme.surface
                                                         ) {
                                                             Box(
@@ -865,33 +926,6 @@ internal fun CompareCompactScreen(
                                     }
                                 }
                             }
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 8.dp, bottom = 4.dp)
-                                    .alpha(if (isDragging) 1f else 0f),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                val statusColor = colorResource(R.color.tournesol_content).copy(alpha = 0.55f)
-                                val cancelColor = shadedAccent(Color(0xFFE57373))
-                                val cancelParts = stringResource(R.string.compare_slide_up_to_cancel)
-                                    .split("%1\$s", limit = 2)
-                                val cancelLabel = stringResource(R.string.compare_cancel)
-                                val cancelText = buildAnnotatedString {
-                                    withStyle(SpanStyle(color = statusColor)) {
-                                        append(cancelParts.getOrNull(0).orEmpty())
-                                    }
-                                    withStyle(SpanStyle(color = cancelColor)) {
-                                        append(cancelLabel)
-                                    }
-                                    withStyle(SpanStyle(color = statusColor)) {
-                                        append(cancelParts.getOrNull(1).orEmpty())
-                                    }
-                                }
-                                Text(text = cancelText, style = MaterialTheme.typography.labelSmall)
-                            }
                         }
                         if (wideLayout) {
                             Row(
@@ -919,6 +953,29 @@ internal fun CompareCompactScreen(
                             pairSection()
                             ratingSection()
                         }
+                        val leftNote = selectedHistoryEntryLeft?.takeIf { !hasSuggestedLeft }?.let(state::noteOf).orEmpty()
+                        val rightNote = selectedHistoryEntryRight?.takeIf { !hasSuggestedRight }?.let(state::noteOf).orEmpty()
+                        if (leftNote.isNotBlank() || rightNote.isNotBlank()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp * scale)
+                            ) {
+                                CompareNoteLabel(
+                                    note = leftNote,
+                                    color = shadedAccent(Color(0xFF42A5F5)),
+                                    iconSize = 18.dp * scale,
+                                    mirrored = false,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                CompareNoteLabel(
+                                    note = rightNote,
+                                    color = shadedAccent(Color(0xFFE57373)),
+                                    iconSize = 18.dp * scale,
+                                    mirrored = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -928,7 +985,13 @@ internal fun CompareCompactScreen(
                     } else {
                         Color(0xFF42A5F5)
                     }
+                    val againstColor = if (activeOverlayTarget == OverlayTarget.RIGHT) {
+                        Color(0xFF42A5F5)
+                    } else {
+                        Color(0xFFE57373)
+                    }
                     val overlayAvoid = if (activeOverlayTarget == OverlayTarget.RIGHT) rightAvoid else leftAvoid
+                    val overlayAgainst = if (activeOverlayTarget == OverlayTarget.RIGHT) rightStepAvoid else leftStepAvoid
                     val overlayBackground = colorResource(R.color.tournesol_overlay_surface)
                     val overlayRowSpacing = 0.dp
                     val overlayColumnSpacing = 6.dp
@@ -959,11 +1022,48 @@ internal fun CompareCompactScreen(
                                     overlayRowsPerPage = visibleRowsPerPage
                                 }
                             }
-                            val visibleIndices = remember(overlayEntries, overlayAvoid) {
-                                visibleHistoryIndices(overlayEntries, overlayAvoid)
+                            val isEntryCompared: (StreamHistoryEntry) -> Boolean = { entry ->
+                                when (activeOverlayTarget) {
+                                    OverlayTarget.LEFT -> comparePairSelection(
+                                        null,
+                                        suggestedRight,
+                                        entry,
+                                        selectedHistoryEntryRight
+                                    )
+
+                                    OverlayTarget.RIGHT -> comparePairSelection(
+                                        suggestedLeft,
+                                        null,
+                                        selectedHistoryEntryLeft,
+                                        entry
+                                    )
+                                }?.let(isPairCompared) == true
+                            }
+                            val overlayOther = if (activeOverlayTarget == OverlayTarget.RIGHT) {
+                                suggestedLeft to selectedHistoryEntryLeft
+                            } else {
+                                suggestedRight to selectedHistoryEntryRight
+                            }
+                            val visibleIndices = remember(
+                                overlayEntries,
+                                overlayAvoid,
+                                overlayBookmarksTab,
+                                state.history.bookmarked,
+                                activeOverlayTarget,
+                                overlayOther
+                            ) {
+                                overlayEntries.indices.toList().let { indices ->
+                                    if (overlayBookmarksTab) {
+                                        indices.filter { state.isBookmarked(overlayEntries[it]) }
+                                            .sortedBy { isEntryCompared(overlayEntries[it]) }
+                                    } else {
+                                        recentHistoryIndices(overlayEntries, indices, state.currentEntry)
+                                    }
+                                }
                             }
                             val positionOf: (Int) -> Int = { index ->
-                                visibleIndices.indexOfFirst { it >= index }
+                                visibleIndices.indexOf(index)
+                                    .let { if (it < 0) visibleIndices.indexOfFirst { visible -> visible >= index } else it }
                                     .let { if (it < 0) visibleIndices.lastIndex else it }
                                     .coerceAtLeast(0)
                             }
@@ -1067,6 +1167,7 @@ internal fun CompareCompactScreen(
                                                         null
                                                     } else {
                                                         visibleIndices[pageStart + offsetInPage]
+                                                            .takeUnless { isSameVideo(overlayEntries[it], overlayAgainst) }
                                                     }
                                                 }
                                             }
@@ -1082,6 +1183,19 @@ internal fun CompareCompactScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Box(modifier = Modifier.fillMaxWidth()) {
+                                    Text(
+                                        text = stringResource(
+                                            if (overlayBookmarksTab) R.string.compare_tab_bookmarks else R.string.recent
+                                        ),
+                                        style = MaterialTheme.typography.titleMedium.copy(
+                                            fontWeight = FontWeight.SemiBold
+                                        ),
+                                        color = colorResource(R.color.tournesol_on_overlay),
+                                        maxLines = 1,
+                                        modifier = Modifier
+                                            .align(Alignment.CenterStart)
+                                            .padding(start = 4.dp)
+                                    )
                                     Surface(
                                         shape = RoundedCornerShape(999.dp),
                                         color = accentColor.copy(alpha = 0.2f),
@@ -1130,7 +1244,8 @@ internal fun CompareCompactScreen(
                                             overlayCardHeightPx,
                                             overlayRowSpacingPx,
                                             overlayColumnSpacingPx,
-                                            overlayAvoid
+                                            overlayAvoid,
+                                            overlayAgainst
                                         ) {
                                             if (!showHistoryOverlay) {
                                                 return@pointerInput
@@ -1159,7 +1274,7 @@ internal fun CompareCompactScreen(
                                                     }
                                                     overlayDragPreviewIndex = previewIndex
                                                     if (!change.pressed) {
-                                                        releasedOnIndex = hoveredIndex
+                                                        releasedOnIndex = hoveredIndex.takeUnless { change.isConsumed }
                                                         break
                                                     }
                                                 }
@@ -1167,8 +1282,15 @@ internal fun CompareCompactScreen(
                                                 if (releasedOnIndex != null) {
                                                     val absoluteIndex = releasedOnIndex
                                                     when (activeOverlayTarget) {
-                                                        OverlayTarget.LEFT -> leftHistoryIndex = absoluteIndex
-                                                        OverlayTarget.RIGHT -> rightHistoryIndex = absoluteIndex
+                                                        OverlayTarget.LEFT -> {
+                                                            leftHistoryIndex = absoluteIndex
+                                                            onDropSuggestion(SuggestionSlot.LEFT)
+                                                        }
+
+                                                        OverlayTarget.RIGHT -> {
+                                                            rightHistoryIndex = absoluteIndex
+                                                            onDropSuggestion(SuggestionSlot.RIGHT)
+                                                        }
                                                     }
                                                     historyOverlayIndex = absoluteIndex
                                                     showHistoryOverlay = false
@@ -1177,6 +1299,17 @@ internal fun CompareCompactScreen(
                                         },
                                     verticalArrangement = Arrangement.spacedBy(overlayRowSpacing)
                                 ) {
+                                    if (overlayBookmarksTab && pageEntries.isEmpty()) {
+                                        Text(
+                                            text = stringResource(R.string.compare_bookmarks_empty),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = colorResource(R.color.tournesol_on_overlay).copy(alpha = 0.7f),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(top = 24.dp),
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
                                     for (row in 0 until pageRows) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
@@ -1186,18 +1319,48 @@ internal fun CompareCompactScreen(
                                                 val offsetInPage = row * overlayGridColumns + column
                                                 if (offsetInPage < pageEntries.size) {
                                                     val absoluteIndex = visibleIndices[pageStart + offsetInPage]
+                                                    val overlayEntry = pageEntries[offsetInPage]
+                                                    val against = isSameVideo(overlayEntry, overlayAgainst)
                                                     CompareHistoryOverlayGridCard(
-                                                        entry = pageEntries[offsetInPage],
-                                                        selected = offsetInPage == selectedOffsetInPage,
+                                                        entry = overlayEntry,
+                                                        against = against,
+                                                        againstColor = againstColor,
+                                                        playing = isSameVideo(overlayEntry, state.currentEntry),
+                                                        selected = !against && offsetInPage == selectedOffsetInPage &&
+                                                            (
+                                                                !overlayBookmarksTab ||
+                                                                    absoluteIndex == (overlayDragPreviewIndex ?: historyOverlayIndex)
+                                                                ),
                                                         accentColor = accentColor,
+                                                        bookmarked = state.isBookmarked(overlayEntry),
+                                                        onRemoveBookmark = { onDeleteBookmark(overlayEntry) },
+                                                        onPin = { onPin(overlayEntry) },
+                                                        onNoteClick = { noteDialogEntry = overlayEntry },
+                                                        hasNote = state.noteOf(overlayEntry).isNotBlank(),
+                                                        compared = isEntryCompared(overlayEntry),
+                                                        comparisonCount = comparisonCountOf(overlayEntry),
                                                         alternate = row % 2 == 1,
-                                                        onClick = {
+                                                        onClick = onClick@{
+                                                            if (against) return@onClick
                                                             when (activeOverlayTarget) {
-                                                                OverlayTarget.LEFT -> leftHistoryIndex = absoluteIndex
-                                                                OverlayTarget.RIGHT -> rightHistoryIndex = absoluteIndex
+                                                                OverlayTarget.LEFT -> {
+                                                                    leftHistoryIndex = absoluteIndex
+                                                                    onDropSuggestion(SuggestionSlot.LEFT)
+                                                                }
+
+                                                                OverlayTarget.RIGHT -> {
+                                                                    rightHistoryIndex = absoluteIndex
+                                                                    onDropSuggestion(SuggestionSlot.RIGHT)
+                                                                }
                                                             }
                                                             historyOverlayIndex = absoluteIndex
                                                             showHistoryOverlay = false
+                                                        },
+                                                        onLongClick = {
+                                                            showHistoryOverlay = false
+                                                            overlayEntry.streamEntity.let {
+                                                                onNavigateToVideo?.invoke(it.serviceId, it.url, it.title)
+                                                            }
                                                         },
                                                         modifier = Modifier
                                                             .weight(1f)
@@ -1214,62 +1377,91 @@ internal fun CompareCompactScreen(
                                         }
                                     }
                                 }
-                                if (pageCount > 1) {
-                                    val goToPage: (Int) -> Unit = { targetPage ->
-                                        val targetStart = targetPage * visiblePageSize
-                                        val targetPageCount = kotlin.math.min(
-                                            visiblePageSize,
-                                            visibleIndices.size - targetStart
-                                        ).coerceAtLeast(1)
-                                        val targetOffset = selectedOffsetInPage.coerceIn(
-                                            0,
-                                            targetPageCount - 1
-                                        )
-                                        historyOverlayPage = targetPage
-                                        historyOverlayIndex = visibleIndices[targetStart + targetOffset]
-                                    }
-                                    val pagerTint = colorResource(R.color.tournesol_on_overlay)
-                                    val pagerColors = IconButtonDefaults.iconButtonColors(
-                                        contentColor = pagerTint,
-                                        disabledContentColor = pagerTint.copy(alpha = 0.3f)
-                                    )
+                                Box(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.Center,
-                                        verticalAlignment = Alignment.CenterVertically
+                                        modifier = Modifier.align(Alignment.CenterEnd),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        IconButton(
-                                            onClick = { goToPage(0) },
-                                            enabled = currentPage > 0,
-                                            colors = pagerColors
-                                        ) {
-                                            Icon(
-                                                Icons.Rounded.FirstPage,
-                                                contentDescription = stringResource(R.string.tournesol_page_first)
+                                        CompareHistoryOverlayTab(
+                                            icon = R.drawable.ic_history,
+                                            label = stringResource(R.string.compare_tab_history),
+                                            selected = !overlayBookmarksTab,
+                                            accentColor = accentColor,
+                                            onClick = {
+                                                overlayBookmarksTab = false
+                                                androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                                                    .edit().putBoolean("compare_picker_bookmarks_tab", false).apply()
+                                            }
+                                        )
+                                        CompareHistoryOverlayTab(
+                                            icon = R.drawable.ic_bookmark,
+                                            label = stringResource(R.string.compare_tab_bookmarks),
+                                            selected = overlayBookmarksTab,
+                                            accentColor = accentColor,
+                                            onClick = {
+                                                overlayBookmarksTab = true
+                                                androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                                                    .edit().putBoolean("compare_picker_bookmarks_tab", true).apply()
+                                            }
+                                        )
+                                    }
+                                    if (pageCount > 1) {
+                                        val goToPage: (Int) -> Unit = { targetPage ->
+                                            val targetStart = targetPage * visiblePageSize
+                                            val targetPageCount = kotlin.math.min(
+                                                visiblePageSize,
+                                                visibleIndices.size - targetStart
+                                            ).coerceAtLeast(1)
+                                            val targetOffset = selectedOffsetInPage.coerceIn(
+                                                0,
+                                                targetPageCount - 1
                                             )
+                                            historyOverlayPage = targetPage
+                                            historyOverlayIndex = visibleIndices[targetStart + targetOffset]
                                         }
-                                        Spacer(modifier = Modifier.width(16.dp))
-                                        IconButton(
-                                            onClick = { goToPage((currentPage - 1).coerceAtLeast(0)) },
-                                            enabled = currentPage > 0,
-                                            colors = pagerColors
+                                        val pagerTint = colorResource(R.color.tournesol_on_overlay)
+                                        val pagerColors = IconButtonDefaults.iconButtonColors(
+                                            contentColor = pagerTint,
+                                            disabledContentColor = pagerTint.copy(alpha = 0.3f)
+                                        )
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+                                            horizontalArrangement = Arrangement.Center,
+                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Icon(
-                                                Icons.Rounded.ChevronLeft,
-                                                contentDescription = stringResource(R.string.tournesol_page_previous)
-                                            )
+                                            IconButton(
+                                                onClick = { goToPage(0) },
+                                                enabled = currentPage > 0,
+                                                colors = pagerColors
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.FirstPage,
+                                                    contentDescription = stringResource(R.string.tournesol_page_first)
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(16.dp))
+                                            IconButton(
+                                                onClick = { goToPage((currentPage - 1).coerceAtLeast(0)) },
+                                                enabled = currentPage > 0,
+                                                colors = pagerColors
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.ChevronLeft,
+                                                    contentDescription = stringResource(R.string.tournesol_page_previous)
+                                                )
+                                            }
+                                            IconButton(
+                                                onClick = { goToPage((currentPage + 1).coerceAtMost(pageCount - 1)) },
+                                                enabled = currentPage < pageCount - 1,
+                                                colors = pagerColors
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.ChevronRight,
+                                                    contentDescription = stringResource(R.string.tournesol_page_next)
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(16.dp + 48.dp))
                                         }
-                                        IconButton(
-                                            onClick = { goToPage((currentPage + 1).coerceAtMost(pageCount - 1)) },
-                                            enabled = currentPage < pageCount - 1,
-                                            colors = pagerColors
-                                        ) {
-                                            Icon(
-                                                Icons.Rounded.ChevronRight,
-                                                contentDescription = stringResource(R.string.tournesol_page_next)
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.width(16.dp + 48.dp))
                                     }
                                 }
                             }
@@ -1309,6 +1501,23 @@ internal fun CompareCompactScreen(
         }
     }
 
+    noteDialogEntry?.let { entry ->
+        RateLaterNoteDialog(
+            entry = entry,
+            initialNote = state.noteOf(entry),
+            accentColor = if (activeOverlayTarget == OverlayTarget.RIGHT) {
+                Color(0xFFE57373)
+            } else {
+                Color(0xFF42A5F5)
+            },
+            onDismiss = { noteDialogEntry = null },
+            onConfirm = { note ->
+                onSetNote(entry, note)
+                noteDialogEntry = null
+            }
+        )
+    }
+
     if (state.showRecommendationsDialog) {
         val comparisons = state.recommendations
         CompareComparisonsFullScreen(
@@ -1330,5 +1539,45 @@ internal fun CompareCompactScreen(
             onRegister = onRegister,
             onLogin = onLogin
         )
+    }
+}
+
+@Composable
+private fun CompareNoteLabel(
+    note: String,
+    color: Color,
+    iconSize: Dp,
+    mirrored: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(
+            6.dp,
+            if (mirrored) Alignment.End else Alignment.Start
+        ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (note.isNotBlank()) {
+            val icon = @Composable {
+                Icon(
+                    painter = painterResource(R.drawable.ic_edit_note),
+                    contentDescription = stringResource(R.string.rate_later_note_label),
+                    tint = color,
+                    modifier = Modifier.size(iconSize)
+                )
+            }
+            if (!mirrored) icon()
+            Text(
+                text = note,
+                style = MaterialTheme.typography.bodySmall,
+                color = color,
+                textAlign = if (mirrored) TextAlign.End else TextAlign.Start,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            if (mirrored) icon()
+        }
     }
 }

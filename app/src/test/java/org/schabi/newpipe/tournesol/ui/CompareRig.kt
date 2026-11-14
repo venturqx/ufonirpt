@@ -39,6 +39,7 @@ internal class CompareRig(private val video: TournesolVideoRef? = null, seed: In
 
     val server = FakeTournesolServer()
     val store = CompareScoreStore(InMemoryScoreBackend())
+    val rateLater = RateLaterStore(InMemoryRateLaterBackend())
     val toasts = mutableListOf<String>()
     val loggedFailures = mutableListOf<Throwable>()
     var token: String? = "token"
@@ -83,7 +84,7 @@ internal class CompareRig(private val video: TournesolVideoRef? = null, seed: In
     }
 
     private val userInfo = CompareUserInfo(state, host)
-    val controller = CompareController(state, video, store, userInfo, host, Random(seed))
+    val controller = CompareController(state, video, store, rateLater, userInfo, host, Random(seed))
 
     val login: LoginView
         get() = when (val current = state.login) {
@@ -140,7 +141,7 @@ internal class CompareRig(private val video: TournesolVideoRef? = null, seed: In
     fun destroyView() = controller.onViewDestroyed()
 
     fun historyChanged(entries: List<StreamHistoryEntry>) {
-        controller.onHistoryPrepared(prepareHistory(entries, video))
+        controller.onHistoryPrepared(prepareHistory(entries, video, rateLater.entries()))
     }
 
     fun currentEntry(video: TournesolVideoRef) = buildCurrentEntry(video, OffsetDateTime.now())

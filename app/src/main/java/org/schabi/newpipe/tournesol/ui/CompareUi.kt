@@ -4,7 +4,12 @@ import android.graphics.Paint as AndroidPaint
 import android.graphics.Typeface
 import android.view.MotionEvent
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -52,6 +57,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -428,25 +434,27 @@ internal fun CompareVideoThumbnailCard(
     val stream = remember(entry) { Stream(entry.toStreamInfoItem()) }
     val thumbnailDescription = stringResource(R.string.compare_thumbnail_description)
     Column(modifier = if (showMeta) Modifier.fillMaxWidth() else Modifier) {
-        StreamThumbnail(
-            stream = stream,
-            showProgress = false,
-            durationAlignment = Alignment.BottomEnd,
-            durationTextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-            contentScale = contentScale,
-            modifier = Modifier
-                .then(
-                    if (showMeta) {
-                        Modifier.fillMaxWidth()
-                    } else {
-                        Modifier.aspectRatio(16f / 9f)
+        Box {
+            StreamThumbnail(
+                stream = stream,
+                showProgress = false,
+                durationAlignment = Alignment.BottomEnd,
+                durationTextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                contentScale = contentScale,
+                modifier = Modifier
+                    .then(
+                        if (showMeta) {
+                            Modifier.fillMaxWidth()
+                        } else {
+                            Modifier.aspectRatio(16f / 9f)
+                        }
+                    )
+                    .height(thumbnailHeight)
+                    .semantics {
+                        contentDescription = thumbnailDescription
                     }
-                )
-                .height(thumbnailHeight)
-                .semantics {
-                    contentDescription = thumbnailDescription
-                }
-        )
+            )
+        }
         if (showMeta) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -484,6 +492,20 @@ internal fun SuggestedVideoThumbnail(
             .height(thumbnailHeight)
     )
 }
+
+@Composable
+internal fun rememberPlayingPulse(): State<Float> = rememberInfiniteTransition(label = "playing").animateFloat(
+    initialValue = 1f,
+    targetValue = 1f,
+    animationSpec = infiniteRepeatable(
+        keyframes {
+            durationMillis = 2400
+            1f at 1400 using FastOutSlowInEasing
+            0.8f at 1900 using FastOutSlowInEasing
+        }
+    ),
+    label = "playingAlpha"
+)
 
 internal fun Modifier.tightBorderGlow(
     color: Color,

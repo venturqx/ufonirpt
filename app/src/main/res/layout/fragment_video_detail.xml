@@ -494,6 +494,38 @@
                             android:drawablePadding="4dp"
                             android:paddingVertical="@dimen/detail_control_padding" />
 
+                        <org.schabi.newpipe.views.NewPipeTextView
+                            android:id="@+id/detail_controls_note"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/detail_control_height"
+                            android:layout_gravity="center_vertical"
+                            android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:contentDescription="@string/rate_later_note_add"
+                            android:drawableTop="@drawable/ic_note_add"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:drawablePadding="4dp"
+                            android:paddingVertical="@dimen/detail_control_padding"
+                            android:visibility="gone" />
+
+                        <org.schabi.newpipe.views.NewPipeTextView
+                            android:id="@+id/detail_controls_rate_later"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/detail_control_height"
+                            android:layout_gravity="center_vertical"
+                            android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:contentDescription="@string/rate_later"
+                            android:drawableTop="@drawable/ic_bookmark_border"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:drawablePadding="4dp"
+                            android:paddingVertical="@dimen/detail_control_padding"
+                            android:visibility="gone" />
+
                     </LinearLayout>
 
                     <!-- SECONDARY CONTROLS -->

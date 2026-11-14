@@ -507,6 +507,20 @@
     <string name="compare_loading_history">Loading history...</string>
     <string name="compare_history_unavailable">History unavailable</string>
     <string name="compare_history_empty">No videos in history</string>
+    <string name="rate_later">Rate later</string>
+    <string name="rate_later_delete">Delete bookmark</string>
+    <string name="rate_later_note">Rate later note</string>
+    <string name="rate_later_note_add">Add a note</string>
+    <string name="rate_later_note_label">Note</string>
+    <string name="rate_later_note_hint">What to remember when rating this video</string>
+    <string name="compare_already_compared">Already compared with the other video</string>
+    <plurals name="compare_comparison_count">
+        <item quantity="one">Compared %d time</item>
+        <item quantity="other">Compared %d times</item>
+    </plurals>
+    <string name="compare_tab_history">History</string>
+    <string name="compare_tab_bookmarks">Bookmarks</string>
+    <string name="compare_bookmarks_empty">No bookmarked videos</string>
     <string name="compare_no_comparisons_available">No comparisons available</string>
     <string name="compare_see_history">Your comparisons</string>
     <string name="compare_you_submitted">You submitted %1$d comparisons.</string>

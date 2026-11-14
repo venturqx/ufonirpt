@@ -932,6 +932,15 @@
     <string name="compare_loading_history">Chargement de l’historique…</string>
     <string name="compare_history_unavailable">Historique indisponible</string>
     <string name="compare_history_empty">Aucune vidéo dans l’historique</string>
+    <string name="rate_later">Noter plus tard</string>
+    <string name="rate_later_delete">Supprimer le signet</string>
+    <string name="rate_later_note">Note pour plus tard</string>
+    <string name="rate_later_note_add">Ajouter une note</string>
+    <string name="rate_later_note_hint">À retenir au moment de noter cette vidéo</string>
+    <string name="compare_already_compared">Déjà comparée avec l’autre vidéo</string>
+    <string name="compare_tab_history">Historique</string>
+    <string name="compare_tab_bookmarks">Signets</string>
+    <string name="compare_bookmarks_empty">Aucune vidéo en signet</string>
     <string name="compare_no_comparisons_available">Aucune comparaison disponible</string>
     <string name="compare_see_history">Vos comparaisons</string>
     <string name="compare_you_submitted">Vous avez envoyé %1$d comparaisons.</string>
