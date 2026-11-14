@@ -21,6 +21,7 @@ private const val BAR_WIDTH_DP = 12f
 private const val SCORE_TEXT_SIZE_DP = 10f
 private const val ZERO_LINE_WIDTH_DP = 1f
 private const val ZERO_LINE_ALPHA = 0x40
+private const val STEM_MARK_WIDTH_DP = 1f
 private const val SELECTED_GLOW_GAP_DP = 3f
 private const val SELECTED_GLOW_WIDTH_DP = 4f
 private const val SELECTED_GLOW_ALPHA = 160
@@ -72,6 +73,11 @@ class LollipopChartView(
         color = ContextCompat.getColor(context, R.color.tournesol_content)
         alpha = ZERO_LINE_ALPHA
         strokeWidth = dp(ZERO_LINE_WIDTH_DP).toFloat()
+    }
+    private val stemMarkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = ContextCompat.getColor(context, R.color.tournesol_surface_section)
+        strokeWidth = dp(STEM_MARK_WIDTH_DP).toFloat()
     }
     private val selectedGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -166,6 +172,7 @@ class LollipopChartView(
 
             barPaint.color = color
             canvas.drawLine(cx, zeroY, cx, barEndY, barPaint)
+            drawStemMarks(canvas, chart, cx, zeroY, barEndY)
 
             if (i == selectedIndex) {
                 selectedGlowPaint.color = color
@@ -181,6 +188,17 @@ class LollipopChartView(
 
             scorePaint.color = color
             canvas.drawText(scoreLabels[i], cx, chart.labelYs[i], scorePaint)
+        }
+    }
+
+    private fun drawStemMarks(canvas: Canvas, chart: LollipopChartGeometry, cx: Float, zeroY: Float, barEndY: Float) {
+        val halfWidth = barPaint.strokeWidth / 2f
+        val top = minOf(zeroY, barEndY)
+        val bottom = maxOf(zeroY, barEndY)
+        for (y in chart.stemMarkYs) {
+            if (y > top && y < bottom) {
+                canvas.drawLine(cx - halfWidth, y, cx + halfWidth, y, stemMarkPaint)
+            }
         }
     }
 }

@@ -16,7 +16,7 @@ class LollipopChartGeometryTest {
 
     private fun geometryOf(scores: DoubleArray, width: Int, height: Int) = LollipopChartGeometry.of(scores, metricsOf(), width, height)!!
 
-    private val mixed = geometryOf(doubleArrayOf(30.0, -10.0), 300, 332)
+    private val mixed = geometryOf(doubleArrayOf(30.0, -10.0), 300, 394)
 
     @Test
     fun `dp values are truncated`() {
@@ -37,43 +37,43 @@ class LollipopChartGeometryTest {
 
     @Test
     fun `desired height at a fractional density`() {
-        assertEquals(238, LollipopChartGeometry.desiredHeight(doubleArrayOf(50.0), metricsOf(1.5f)))
+        assertEquals(240, LollipopChartGeometry.desiredHeight(doubleArrayOf(50.0), metricsOf(1.5f)))
     }
 
     @Test
     fun `all positive desired height reserves a label band on top only`() {
-        assertEquals(318, desiredHeight(10.0, 50.0))
+        assertEquals(321, desiredHeight(10.0, 50.0))
     }
 
     @Test
     fun `all negative desired height reserves a label band below only`() {
-        assertEquals(290, desiredHeight(-20.0, -40.0))
+        assertEquals(293, desiredHeight(-20.0, -40.0))
     }
 
     @Test
     fun `mixed desired height reserves both label bands`() {
-        assertEquals(332, desiredHeight(30.0, -10.0))
+        assertEquals(394, desiredHeight(30.0, -10.0))
     }
 
     @Test
     fun `all zero desired height has no label band and flat margins`() {
-        assertEquals(72, desiredHeight(0.0, 0.0))
+        assertEquals(75, desiredHeight(0.0, 0.0))
     }
 
     @Test
     fun `no entries measure like all zero`() {
-        assertEquals(72, desiredHeight())
+        assertEquals(75, desiredHeight())
     }
 
     @Test
     fun `small ranges use the minimum margins`() {
-        assertEquals(114, desiredHeight(1.0))
-        assertEquals(122, desiredHeight(-1.0))
+        assertEquals(117, desiredHeight(1.0))
+        assertEquals(125, desiredHeight(-1.0))
     }
 
     @Test
     fun `desired height is truncated`() {
-        assertEquals(244, desiredHeight(33.3))
+        assertEquals(247, desiredHeight(33.3))
     }
 
     @Test
@@ -83,56 +83,56 @@ class LollipopChartGeometryTest {
 
     @Test
     fun `height just under the clamp is not clamped`() {
-        assertEquals(516, desiredHeight(95.0))
+        assertEquals(519, desiredHeight(95.0))
     }
 
     @Test
     fun `all positive layout`() {
-        val geometry = geometryOf(doubleArrayOf(10.0, 50.0), 400, 318)
+        val geometry = geometryOf(doubleArrayOf(10.0, 50.0), 400, 321)
 
         assertArrayEquals(floatArrayOf(100f, 300f), geometry.centerXs, DELTA)
         assertArrayEquals(floatArrayOf(242f, 82f), geometry.barEndYs, DELTA)
         assertArrayEquals(floatArrayOf(202f, 42f), geometry.labelYs, DELTA)
-        assertEquals(282f, geometry.zeroY, DELTA)
+        assertEquals(313f, geometry.zeroY, DELTA)
         assertEquals(60f, geometry.zeroLineStartX, DELTA)
         assertEquals(340f, geometry.zeroLineEndX, DELTA)
     }
 
     @Test
     fun `all negative layout`() {
-        val geometry = geometryOf(doubleArrayOf(-20.0, -40.0), 400, 290)
+        val geometry = geometryOf(doubleArrayOf(-20.0, -40.0), 400, 293)
 
-        assertArrayEquals(floatArrayOf(116f, 196f), geometry.barEndYs, DELTA)
-        assertArrayEquals(floatArrayOf(174f, 254f), geometry.labelYs, DELTA)
-        assertEquals(36f, geometry.zeroY, DELTA)
+        assertArrayEquals(floatArrayOf(119f, 199f), geometry.barEndYs, DELTA)
+        assertArrayEquals(floatArrayOf(177f, 257f), geometry.labelYs, DELTA)
+        assertEquals(8f, geometry.zeroY, DELTA)
     }
 
     @Test
     fun `mixed layout`() {
         assertArrayEquals(floatArrayOf(75f, 225f), mixed.centerXs, DELTA)
-        assertArrayEquals(floatArrayOf(78f, 238f), mixed.barEndYs, DELTA)
-        assertArrayEquals(floatArrayOf(38f, 296f), mixed.labelYs, DELTA)
-        assertEquals(198f, mixed.zeroY, DELTA)
+        assertArrayEquals(floatArrayOf(78f, 300f), mixed.barEndYs, DELTA)
+        assertArrayEquals(floatArrayOf(38f, 358f), mixed.labelYs, DELTA)
+        assertEquals(229f, mixed.zeroY, DELTA)
         assertEquals(45f, mixed.zeroLineStartX, DELTA)
         assertEquals(255f, mixed.zeroLineEndX, DELTA)
     }
 
     @Test
     fun `all zero layout sits on the zero line with labels above`() {
-        val geometry = geometryOf(doubleArrayOf(0.0, 0.0), 400, 72)
+        val geometry = geometryOf(doubleArrayOf(0.0, 0.0), 400, 75)
 
-        assertEquals(36f, geometry.zeroY, DELTA)
+        assertEquals(67f, geometry.zeroY, DELTA)
         assertArrayEquals(floatArrayOf(36f, 36f), geometry.barEndYs, DELTA)
         assertArrayEquals(floatArrayOf(-4f, -4f), geometry.labelYs, DELTA)
     }
 
     @Test
     fun `single entry fills its slot`() {
-        val geometry = geometryOf(doubleArrayOf(50.0), 400, 318)
+        val geometry = geometryOf(doubleArrayOf(50.0), 400, 321)
 
         assertArrayEquals(floatArrayOf(200f), geometry.centerXs, DELTA)
         assertArrayEquals(floatArrayOf(82f), geometry.barEndYs, DELTA)
-        assertEquals(282f, geometry.zeroY, DELTA)
+        assertEquals(313f, geometry.zeroY, DELTA)
         assertEquals(120f, geometry.zeroLineStartX, DELTA)
         assertEquals(280f, geometry.zeroLineEndX, DELTA)
     }
@@ -141,17 +141,17 @@ class LollipopChartGeometryTest {
     fun `clamped height compresses the bars`() {
         val geometry = geometryOf(doubleArrayOf(100.0, -100.0), 400, 520)
 
-        assertArrayEquals(floatArrayOf(92.4615f, 397.0769f), geometry.barEndYs, DELTA)
-        assertEquals(244.7692f, geometry.zeroY, DELTA)
+        assertArrayEquals(floatArrayOf(87.6923f, 406.6154f), geometry.barEndYs, DELTA)
+        assertEquals(247.1538f, geometry.zeroY, DELTA)
     }
 
     @Test
     fun `view padding only stretches the layout and offsets nothing`() {
-        val geometry = geometryOf(doubleArrayOf(10.0, 50.0), 432, 350)
+        val geometry = geometryOf(doubleArrayOf(10.0, 50.0), 432, 353)
 
         assertArrayEquals(floatArrayOf(108f, 324f), geometry.centerXs, DELTA)
         assertArrayEquals(floatArrayOf(267.2632f, 84.8070f), geometry.barEndYs, DELTA)
-        assertEquals(312.8772f, geometry.zeroY, DELTA)
+        assertEquals(343.8772f, geometry.zeroY, DELTA)
     }
 
     @Test
@@ -166,12 +166,12 @@ class LollipopChartGeometryTest {
     @Test
     fun `touch on a circle centre hits that entry`() {
         assertEquals(0, mixed.hitTest(75f, 78f))
-        assertEquals(1, mixed.hitTest(225f, 238f))
+        assertEquals(1, mixed.hitTest(225f, 300f))
     }
 
     @Test
     fun `touch in the margin around a circle hits`() {
-        assertEquals(1, mixed.hitTest(225f, 281f))
+        assertEquals(1, mixed.hitTest(225f, 343f))
     }
 
     @Test
@@ -222,7 +222,7 @@ class LollipopChartGeometryTest {
         val metrics = metricsOf(density = 1.5f, iconSize = 27)
         val geometry = LollipopChartGeometry.of(doubleArrayOf(0.0), metrics, 100, 100)!!
 
-        assertEquals(LollipopIconBounds(39, 39, 61, 61), geometry.iconBounds(0, LollipopIconFit.STANDARD))
+        assertEquals(LollipopIconBounds(39, 38, 61, 60), geometry.iconBounds(0, LollipopIconFit.STANDARD))
     }
 
     @Test
@@ -230,7 +230,7 @@ class LollipopChartGeometryTest {
         val metrics = metricsOf(iconSize = 200)
         val geometry = LollipopChartGeometry.of(doubleArrayOf(100.0, -100.0), metrics, 400, 520)!!
 
-        assertEquals(LollipopIconBounds(3, -4, 197, 189), geometry.iconBounds(0, LollipopIconFit.STANDARD))
+        assertEquals(LollipopIconBounds(3, -9, 197, 184), geometry.iconBounds(0, LollipopIconFit.STANDARD))
     }
 
     @Test

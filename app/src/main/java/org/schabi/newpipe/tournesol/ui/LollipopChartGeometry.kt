@@ -1,5 +1,8 @@
 package org.schabi.newpipe.tournesol.ui
 
+import kotlin.math.ceil
+import kotlin.math.floor
+
 private const val CIRCLE_RADIUS_DP = 14f
 private const val CIRCLE_STROKE_WIDTH_DP = 3.5f
 private const val SCORE_TEXT_HEIGHT_DP = 14f
@@ -16,6 +19,8 @@ private const val TOP_MARGIN_RATIO = 0.1
 private const val MIN_BOTTOM_MARGIN = 5.0
 private const val BOTTOM_MARGIN_RATIO = 0.2
 private const val FLAT_MARGIN = 2.0
+
+private const val STEM_MARK_STEP = 10.0
 
 private const val SLOT_CENTER = 0.5f
 private const val ZERO_LINE_INSET_RATIO = 0.3f
@@ -68,7 +73,12 @@ internal enum class LollipopIconFit(val scale: Float, val nudgedDown: Boolean) {
 
 internal data class LollipopIconBounds(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
-private class ScoreScale(min: Double, max: Double, metrics: LollipopChartMetrics) {
+private class ScoreScale(
+    val min: Double,
+    val max: Double,
+    hasNonNegative: Boolean,
+    metrics: LollipopChartMetrics
+) {
     private val range = max - min
     private val topMargin = if (max > 0.0) maxOf(MIN_TOP_MARGIN, range * TOP_MARGIN_RATIO) else FLAT_MARGIN
     private val bottomMargin = if (min < 0.0) maxOf(MIN_BOTTOM_MARGIN, range * BOTTOM_MARGIN_RATIO) else FLAT_MARGIN
@@ -76,14 +86,17 @@ private class ScoreScale(min: Double, max: Double, metrics: LollipopChartMetrics
     private val paddedMin = min - bottomMargin
     private val labelBand = metrics.scoreTextHeight + metrics.textGap
 
-    val topOverhead = metrics.circleRadius + if (max > 0.0) labelBand else 0
-    val bottomOverhead = metrics.circleRadius + if (min < 0.0) labelBand else 0
+    val stemOffset = metrics.circleRadius + metrics.circleStrokeWidth / 2
+    val topOverhead = (if (hasNonNegative) metrics.circleRadius + stemOffset else 0) + if (max > 0.0) labelBand else 0
+    val bottomOverhead = if (min < 0.0) metrics.circleRadius + stemOffset + labelBand else 0
     val desiredBarArea = ((range + topMargin + bottomMargin) * metrics.scoreUnit).toFloat()
 
     fun yOf(score: Double, height: Int): Float {
         val span = height - bottomOverhead - topOverhead
         return (topOverhead + (paddedMax - score) / (paddedMax - paddedMin) * span).toFloat()
     }
+
+    fun centerYOf(score: Double, height: Int): Float = yOf(score, height) + if (score >= 0.0) -stemOffset else stemOffset
 
     companion object {
         fun of(scores: DoubleArray, metrics: LollipopChartMetrics): ScoreScale {
@@ -93,7 +106,7 @@ private class ScoreScale(min: Double, max: Double, metrics: LollipopChartMetrics
                 if (score < min) min = score
                 if (score > max) max = score
             }
-            return ScoreScale(min, max, metrics)
+            return ScoreScale(min, max, scores.isEmpty() || scores.any { it >= 0.0 }, metrics)
         }
     }
 }
@@ -105,7 +118,8 @@ internal class LollipopChartGeometry private constructor(
     val labelYs: FloatArray,
     val zeroY: Float,
     val zeroLineStartX: Float,
-    val zeroLineEndX: Float
+    val zeroLineEndX: Float,
+    val stemMarkYs: FloatArray
 ) {
     private val touchRadius = (metrics.circleRadius + metrics.touchMargin).toFloat()
 
@@ -148,7 +162,9 @@ internal class LollipopChartGeometry private constructor(
             val scale = ScoreScale.of(scores, metrics)
             val slotWidth = width.toFloat() / scores.size
             val zeroLineInset = slotWidth * ZERO_LINE_INSET_RATIO
-            val barEndYs = FloatArray(scores.size) { i -> scale.yOf(scores[i], height) }
+            val barEndYs = FloatArray(scores.size) { i -> scale.centerYOf(scores[i], height) }
+            val stemMarks = (ceil(scale.min / STEM_MARK_STEP).toInt()..floor(scale.max / STEM_MARK_STEP).toInt())
+                .filter { it != 0 }
             return LollipopChartGeometry(
                 metrics = metrics,
                 centerXs = FloatArray(scores.size) { i -> slotWidth * (i + SLOT_CENTER) },
@@ -156,7 +172,8 @@ internal class LollipopChartGeometry private constructor(
                 labelYs = FloatArray(scores.size) { i -> labelY(scores[i], barEndYs[i], metrics) },
                 zeroY = scale.yOf(0.0, height),
                 zeroLineStartX = zeroLineInset,
-                zeroLineEndX = width - zeroLineInset
+                zeroLineEndX = width - zeroLineInset,
+                stemMarkYs = FloatArray(stemMarks.size) { i -> scale.yOf(stemMarks[i] * STEM_MARK_STEP, height) }
             )
         }
 
