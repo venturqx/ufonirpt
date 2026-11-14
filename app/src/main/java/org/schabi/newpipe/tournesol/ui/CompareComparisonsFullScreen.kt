@@ -160,7 +160,7 @@ internal fun CompareComparisonsFullScreen(
     }
 }
 
-private const val SKELETON_ROWS = 8
+private const val SKELETON_ROWS = 50
 
 @Composable
 private fun skeletonAlpha(): Float {
@@ -179,8 +179,11 @@ private fun skeletonColor(): Color = MaterialTheme.colorScheme.onSurface.copy(al
 @Composable
 private fun CompareComparisonsSkeleton() {
     val color = skeletonColor()
-    Column(modifier = Modifier.fillMaxWidth().alpha(skeletonAlpha())) {
-        repeat(SKELETON_ROWS) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().alpha(skeletonAlpha()),
+        userScrollEnabled = false
+    ) {
+        items(SKELETON_ROWS) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
