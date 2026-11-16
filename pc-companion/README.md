@@ -25,8 +25,9 @@ In the NewPipe main player, tap the computer icon. Long-press it to set the PC's
 ## Notes
 
 - mpv is started on the first `load` packet and quit on `stop`; closing the window by hand is fine.
-- Anyone on the LAN can send packets, so the daemon only accepts `http(s)` URLs. Do not expose
-  the port beyond a trusted network.
+- Anyone on the LAN can send packets, so the daemon ignores senders outside private networks and
+  only opens YouTube URLs (`googlevideo.com`, `youtube.com`, `youtu.be`). Packets are not
+  encrypted: others on the same network can see what is playing.
 - Sync thresholds are the constants at the top of the script.
 
 ## Packets

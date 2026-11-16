@@ -460,6 +460,7 @@ dependencies {
     /** Testing **/
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
+    testImplementation(libs.org.json)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.runner)

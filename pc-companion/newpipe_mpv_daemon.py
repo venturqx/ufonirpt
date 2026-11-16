@@ -7,6 +7,7 @@ Standard library only.
 
 import argparse
 import http.server
+import ipaddress
 import json
 import os
 import select
@@ -21,7 +22,7 @@ import urllib.parse
 import urllib.request
 
 DEFAULT_PORT = 44555
-DEFAULT_IPC_PATH = "/tmp/newpipe-mpv.sock"
+DEFAULT_IPC_PATH = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "newpipe-mpv.sock")
 
 # While playing, drift is corrected smoothly by nudging mpv's speed (there is no audio to
 # distort); mpv only seeks when it is further off than SEEK_DRIFT_THRESHOLD.
@@ -41,6 +42,7 @@ MPV_START_TIMEOUT = 5.0
 PROXY_CHUNK_SIZE = 10 * 1024 * 1024
 PROXY_TIMEOUT = 15
 DISPLAY_VARS = ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR")
+ALLOWED_HOSTS = ("googlevideo.com", "youtube.com", "youtu.be")
 
 
 def log(*args):
@@ -49,6 +51,14 @@ def log(*args):
 
 def is_http_url(value):
     return isinstance(value, str) and value.startswith(("http://", "https://"))
+
+
+def is_allowed_url(value):
+    """Only YouTube urls, so that other devices on the network can't make mpv open anything else."""
+    if not is_http_url(value):
+        return False
+    host = urllib.parse.urlsplit(value).hostname or ""
+    return any(host == allowed or host.endswith("." + allowed) for allowed in ALLOWED_HOSTS)
 
 
 def session_environment():
@@ -418,7 +428,7 @@ class Daemon:
 
     def on_load(self, msg):
         url = msg.get("url")
-        if not is_http_url(url):
+        if not is_allowed_url(url):
             log("load: refusing url", repr(url)[:80])
             return
         if self.remember(msg) is None:
@@ -431,7 +441,7 @@ class Daemon:
             return
         page_url = msg.get("page_url")
         self.direct_url = url
-        self.page_url = page_url if is_http_url(page_url) and page_url != url else None
+        self.page_url = page_url if is_allowed_url(page_url) and page_url != url else None
         self.using_fallback = False
         self.title = msg.get("title")
         log("load:", self.title or url[:80])
@@ -500,9 +510,11 @@ def read_packets(udp):
     packets = []
     while True:
         try:
-            data, _ = udp.recvfrom(65535)
+            data, (sender, _) = udp.recvfrom(65535)
         except BlockingIOError:
             break
+        if not ipaddress.ip_address(sender).is_private:
+            continue  # only devices on the local network may control mpv
         try:
             msg = json.loads(data)
         except ValueError:

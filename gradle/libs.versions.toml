@@ -55,6 +55,7 @@ mockitoCore = "5.23.0"
 multiplatform = "1.11.0"
 navigation3 = "1.1.1"
 okhttp = "5.3.2"
+org-json = "20250517"
 paging-compose = "3.4.2"
 phoenix = "3.0.0"
 preference = "1.2.1"
@@ -185,6 +186,7 @@ nlopez-compose-rules-detekt = { module = "io.nlopez.compose.rules:detekt", versi
 noties-markwon-core = { module = "io.noties.markwon:core", version.ref = "markwon" }
 noties-markwon-linkify = { module = "io.noties.markwon:linkify", version.ref = "markwon" }
 ocpsoft-prettytime = { module = "org.ocpsoft.prettytime:prettytime", version.ref = "prettytime" }
+org-json = { module = "org.json:json", version.ref = "org-json" }
 pinterest-ktlint = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
 puppycrawl-checkstyle = { module = "com.puppycrawl.tools:checkstyle", version.ref = "checkstyle" }
 reactivex-rxandroid = { module = "io.reactivex.rxjava3:rxandroid", version.ref = "rxandroid" }
