@@ -118,7 +118,7 @@ class TournesolSecretExtractorTest {
     }
 
     @Test
-    fun `extractSecrets rescans past cached secrets once the cooldown ends`() {
+    fun `extractSecrets rescans once the cooldown ends`() {
         val freshId = "c".repeat(40)
         val freshSecret = "d".repeat(128)
         val stalePages = mapOf(baseUrl to html("main-a"), asset("main-a") to credentialsJs)
@@ -127,14 +127,20 @@ class TournesolSecretExtractorTest {
             asset("main-a") to "client_id:\"$freshId\",client_secret:\"$freshSecret\""
         )
 
-        extractor(stalePages).extractSecrets().blockingGet()
-        assertEquals(Pair(clientId, clientSecret), state.current())
+        assertEquals(Pair(clientId, clientSecret), extractor(stalePages).extractSecrets().blockingGet())
 
         nowMillis += SECRET_SCAN_COOLDOWN_MS
-        val refreshed = extractor(freshPages).extractSecrets().blockingGet()
+        assertEquals(Pair(freshId, freshSecret), extractor(freshPages).extractSecrets().blockingGet())
+    }
 
-        assertEquals(Pair(freshId, freshSecret), refreshed)
-        assertEquals(refreshed, state.current())
+    @Test
+    fun `extractSecrets does not remember the secrets it finds`() {
+        val fallback = state.current()
+        val pages = mapOf(baseUrl to html("main-a"), asset("main-a") to credentialsJs)
+
+        extractor(pages).extractSecrets().blockingGet()
+
+        assertEquals(fallback, state.current())
     }
 
     @Test

@@ -601,7 +601,6 @@
     <string name="image_quality_medium">Среден квалитет</string>
     <string name="msg_failed_to_copy">Неуспешно копирање во клипборд</string>
     <string name="yes">Да</string>
-    <string name="no">Не</string>
     <string name="search_showing_result_for">Прикажани резулати за: %s</string>
     <string name="notification_scale_to_square_image_summary">Исечи ја сликичката на видеото прикажана во известувањето од 16:9 до 1:1 сооднос</string>
     <string name="notification_action_0_title">Копче за прво дејствие</string>

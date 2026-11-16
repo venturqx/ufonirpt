@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -27,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,16 +40,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import coil3.compose.AsyncImage
+import coil3.imageLoader
+import coil3.request.ImageRequest
 import org.schabi.newpipe.R
+import org.schabi.newpipe.database.history.model.StreamHistoryEntry
+import org.schabi.newpipe.ui.components.items.Stream
+import org.schabi.newpipe.ui.components.items.stream.StreamThumbnail
 
 internal fun compactAccent(target: OverlayTarget): Color = when (target) {
     OverlayTarget.LEFT -> Color(0xFF42A5F5)
@@ -447,4 +459,107 @@ private fun CompareNoteLabel(
             if (mirrored) icon()
         }
     }
+}
+
+@Composable
+internal fun CompareSideLabel(
+    title: String,
+    uploader: String,
+    textAlign: TextAlign,
+    fixedTitleLines: Int? = null
+) {
+    val titleColor = compareMetaTitleColor()
+    val uploaderColor = compareMetaUploaderColor()
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelMedium,
+            color = titleColor,
+            textAlign = textAlign,
+            modifier = Modifier.fillMaxWidth(),
+            minLines = fixedTitleLines ?: 1,
+            maxLines = fixedTitleLines ?: 3,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (uploader.isNotBlank() || fixedTitleLines != null) {
+            Text(
+                text = uploader,
+                style = MaterialTheme.typography.labelSmall,
+                color = uploaderColor,
+                textAlign = textAlign,
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+internal fun CompareVideoThumbnailCard(
+    entry: StreamHistoryEntry,
+    thumbnailHeight: androidx.compose.ui.unit.Dp = 88.dp,
+    showMeta: Boolean = true,
+    contentScale: ContentScale = ContentScale.Crop
+) {
+    val stream = remember(entry) { Stream(entry.toStreamInfoItem()) }
+    val thumbnailDescription = stringResource(R.string.compare_thumbnail_description)
+    Column(modifier = if (showMeta) Modifier.fillMaxWidth() else Modifier) {
+        Box {
+            StreamThumbnail(
+                stream = stream,
+                showProgress = false,
+                durationAlignment = Alignment.BottomEnd,
+                durationTextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                contentScale = contentScale,
+                modifier = Modifier
+                    .then(
+                        if (showMeta) {
+                            Modifier.fillMaxWidth()
+                        } else {
+                            Modifier.aspectRatio(16f / 9f)
+                        }
+                    )
+                    .height(thumbnailHeight)
+                    .semantics {
+                        contentDescription = thumbnailDescription
+                    }
+            )
+        }
+        if (showMeta) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stream.name,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = stream.uploaderName.orEmpty(),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                color = Color(0xFF64B5F6),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+internal fun SuggestedVideoThumbnail(
+    thumbnailUrl: String?,
+    thumbnailHeight: androidx.compose.ui.unit.Dp = 52.dp
+) {
+    val context = LocalContext.current
+    AsyncImage(
+        model = ImageRequest.Builder(context)
+            .data(thumbnailUrl)
+            .build(),
+        imageLoader = context.imageLoader,
+        contentDescription = stringResource(R.string.compare_thumbnail_description),
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .aspectRatio(16f / 9f)
+            .height(thumbnailHeight)
+    )
 }

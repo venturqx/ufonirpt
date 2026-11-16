@@ -724,7 +724,6 @@
     <string name="play_queue_audio_track">ხმა: %s</string>
     <string name="audio_track">ხმის ჩანაწერი</string>
     <string name="yes">დიახ</string>
-    <string name="no">არა</string>
     <string name="search_with_service_name">%1$s-ის ძიება</string>
     <string name="search_with_service_name_and_filter">მოძებნეთ %1$s %2$s</string>
     <string name="tab_bookmarks_short">დასაკრავი სიები</string>
@@ -745,7 +744,6 @@
     <string name="select_a_feed_group">აირჩიეთ არხის ჯგუფი</string>
     <string name="no_feed_group_created_yet">არხის ჯგუფი ჯერ არ შექმნილა</string>
     <string name="disable_media_tunneling_automatic_info">მედიის გვირაბირება თქვენს მოწყობილობაზე ნაგულისხმევად გამორთულია, რადგან თქვენი მოწყობილობის მოდელი, როგორც ცნობილია, მას არ უჭერს მხარს.</string>
-    <string name="auto_update_check_description">NewPipe-ს შეუძლია დროდადრო ავტომატურად შეამოწმოს ახალი ვერსიები და შეგატყობინოთ, როგორც კი ისინი ხელმისაწვდომი გახდება.\nგსურთ ამის ჩართვა?</string>
     <string name="reset_settings_title">პარამეტრების გადაყენება</string>
     <string name="reset_settings_summary">ყველა პარამეტრის ნაგულისხმევ მნიშვნელობებზე დაბრუნება</string>
     <string name="reset_all_settings">ყველა პარამეტრის გადატვირთვა გააუქმებს თქვენს მიერ არჩეულ ყველა პარამეტრს და გადატვირთავს აპლიკაციას.\n\nდარწმუნებული ხართ, რომ გსურთ გაგრძელება?</string>

@@ -732,7 +732,6 @@
     <string name="audio_track_type_descriptive">deskriptiboa</string>
     <string name="audio_track_name">%1$s %2$s</string>
     <string name="channel_tab_about">Honi buruz</string>
-    <string name="no">Ez</string>
     <string name="notification_actions_summary_android13">Editatu beheko jakinarazpen-ekintza bakoitza sakatuz. Lehen hiru ekintzak (erreproduzitu/pausatu, aurrekoa eta hurrengoa) sistemarengatik ezarrita daude eta ezin dira pertsonalizatu.</string>
     <string name="rewind">Atzera egin</string>
     <string name="image_quality_title">Irudiaren kalitatea</string>
@@ -747,8 +746,6 @@
 \n%2$s</string>
     <string name="yes">Bai</string>
     <string name="settings_category_backup_restore_title">Babeskopia eta berrezarpena</string>
-    <string name="auto_update_check_description">NewPipe-k bertsio berriak bilatu ditzake eta eskuragarri daudenean jakinarazi.
-\nHau gaitu nahi duzu?</string>
     <string name="reset_settings_title">Berrezarri ezarpenak</string>
     <string name="reset_settings_summary">Berrezarri ezarpen guztiak lehenetsitako baliotara</string>
     <string name="reset_all_settings">Ezarpenak berrezartzeak zure ezarpen gogokoenak baztertzen ditu eta aplikazioa berrabiarazten du.

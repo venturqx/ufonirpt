@@ -789,9 +789,6 @@
     <string name="notification_actions_summary_android13">Modìfica cada atzione de notìfica inoghe in suta tochende·la. Sas primas tres atziones (riprodutzione/pàusa, antepostu e imbeniente) sunt impostadas dae su sistema e non si podent personalizare.</string>
     <string name="error_insufficient_storage">Non b\'at ispàtziu lìberu bastante in su dispositivu</string>
     <string name="show_less">Mustra de mancu</string>
-    <string name="auto_update_check_description">NewPipe podet chircare in automàticu versiones noas cada tantu e notificare·ti cando sunt a disponimentu.
-\nLu boles abilitare?</string>
-    <string name="no">Nono</string>
     <string name="settings_category_backup_restore_title">Còpia de seguresa e riprìstinu</string>
     <plurals name="replies">
         <item quantity="one">%s risposta</item>

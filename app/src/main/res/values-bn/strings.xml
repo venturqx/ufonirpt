@@ -617,7 +617,6 @@
     <string name="loading_stream_details">সম্প্রচার বিষয়ক তথ্য প্রক্রিয়ারত…</string>
     <string name="progressive_load_interval_title">প্লেব্যাক লোড বিরতির আকার</string>
     <string name="yes">হ্যা</string>
-    <string name="no">না</string>
     <string name="tab_bookmarks_short">প্লেলিস্ট</string>
     <string name="ignore_hardware_media_buttons_summary">উদাহরণস্বরূপ, যদি আপনি ভাঙা ফিজিক্যাল বোতাম সহ একটি হেডসেট ব্যবহার করেন তবে এটি কার্যকর</string>
 </resources>

@@ -775,12 +775,9 @@
     <string name="channel_tab_livestreams">실시간</string>
     <string name="notification_actions_summary_android13">아래의 각 알림 작업을 탭하여 편집하세요. 처음 세 가지 작업(재생/일시 중지, 이전 및 다음)은 시스템에 의해 설정되며 사용자 정의할 수 없습니다.</string>
     <string name="show_more">더보기</string>
-    <string name="no">아니오</string>
     <string name="error_insufficient_storage">기기에 저장공간이 충분하지 않습니다</string>
     <string name="show_less">덜보기</string>
     <string name="settings_category_backup_restore_title">백업 및 복원</string>
-    <string name="auto_update_check_description">NewPipe에서 자동으로 새 버전을 확인하고 업데이트가 있으면 알려줍니다.
-\n이 기능을 켜시겠습니까?</string>
     <string name="reset_all_settings">모든 설정을 초기화하면 설정해둔 사항이 모두 삭제되며 앱을 다시 시작합니다.
 \n
 \n정말 계속하시겠습니까?</string>

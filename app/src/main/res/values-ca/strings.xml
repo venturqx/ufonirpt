@@ -709,7 +709,6 @@
     </plurals>
     <string name="play_queue_audio_track">Àudio: %s</string>
     <string name="audio_track">Pista d\'àudio</string>
-    <string name="no">No</string>
     <string name="no_streams">Cap emissió</string>
     <string name="enable_streams_notifications_summary">Notifica sobre les noves retransmissions de les subscripcions</string>
     <string name="enable_streams_notifications_title">Noves notificacions de retransmissions</string>
@@ -726,7 +725,6 @@
     <string name="channel_tab_playlists">Llistes de reproducció</string>
     <string name="remove_duplicates">Suprimeix els duplicats</string>
     <string name="reset_settings_title">Restableix la configuració</string>
-    <string name="auto_update_check_description">NewPipe pot cercar automàticament actualitzacions i fer-t\'ho saber en estar disponibles.\nVols habilitar-ho?</string>
     <string name="remove_duplicates_title">Suprimeixo els duplicats?</string>
     <string name="reset_settings_summary">Restableix tots els paràmetres als valors per defecte</string>
     <string name="reset_all_settings">Restablir tots els paràmetres descartarà els teus paràmetres preferits i reiniciarà l\'aplicació.\n\nN\'estàs segur?</string>

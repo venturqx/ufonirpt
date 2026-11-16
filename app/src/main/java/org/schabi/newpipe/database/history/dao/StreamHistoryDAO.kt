@@ -32,9 +32,6 @@ interface StreamHistoryDAO {
     @Query("SELECT * FROM streams INNER JOIN stream_history ON uid = stream_id ORDER BY uid ASC")
     fun getHistorySortedById(): Flowable<List<StreamHistoryEntry>>
 
-    @Query("SELECT * FROM streams INNER JOIN stream_history ON uid = stream_id ORDER BY access_date DESC LIMIT 1")
-    fun getLatestHistoryEntry(): StreamHistoryEntry?
-
     @Query("SELECT * FROM stream_history WHERE stream_id = :streamId ORDER BY access_date DESC LIMIT 1")
     fun getLatestEntry(streamId: Long): StreamHistoryEntity?
 

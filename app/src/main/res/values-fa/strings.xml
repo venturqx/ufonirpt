@@ -719,7 +719,6 @@
     <string name="loading_metadata_title">بار کردن فراداده…</string>
     <string name="audio_track">قطعهٔ صوتی</string>
     <string name="yes">بله</string>
-    <string name="no">نه</string>
     <string name="brightness">روشنایی</string>
     <string name="volume">حجم صدا</string>
     <string name="none">هیچ‌کدام</string>
@@ -795,7 +794,6 @@
     <string name="notification_actions_summary_android13">ویرایش هر کنش آگاهی زیر با زدن رویش. سه کنش نخست (پخش/مکث، پیشین و بعدی) به دست سامانه تنظیم شده و قابل سفارشی سازی نیستند.</string>
     <string name="left_gesture_control_summary">گزینش کنش ژست نیمهٔ چپ صفحه</string>
     <string name="prefer_original_audio_summary">گزینش قطعهٔ صوتی اصلی فارغ از زبان</string>
-    <string name="auto_update_check_description">نیوپایپ می‌تواند گه‌گاه به صورت خودکار نگارش‌های جدید را بررسی کرده و از وجودشان آگاهتان کند.\nمی‌خواهید به کارش بیندازید؟</string>
     <string name="reset_settings_summary">بازنشانی همهٔ تنظیمات به مقدارهای پیش‌گزیده‌شان</string>
     <string name="show_more">نمایش بیش‌تر</string>
     <string name="import_settings_vulnerable_format">تنظیمات داخل برون‌ریزی‌ از قالبی آسیب‌پذیر استفاده می‌کند که از نگارش ۰٫۲۷٫۰ منسوخ شده. مطمئن شوید برون‌ریزی از منبعی مطمئن آمده و ترجیحاً فقط از برون‌ریزی‌های آمده از نگارش ۰٫۲۷٫۰ به بعد استفاده کنید. پشتیبانی از درون‌ریزی تنظیمات به این قالب آسیب‌پذیر به زودی کاملاً‌برداشته خواهد شد و دیگر نگارش‌خای قدیمی‌تر قادر به درون ریزی تنظیمات از نگارش‌های جدید نخواهند بود.</string>

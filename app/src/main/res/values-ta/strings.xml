@@ -362,7 +362,6 @@
 \nவயது வரம்புக்குட்பட்ட வீடியோக்கள் கொண்ட புதிய YouTube கொள்கைகள் காரணமாக, NewPipe ஆல் அதன் எந்த வீடியோ ஸ்ட்ரீம்களையும் அணுக முடியாது, இதனால் அதை இயக்க முடியவில்லை.</string>
     <string name="fast_mode">வேகமான பயன்முறை</string>
     <string name="yes">ஆம்</string>
-    <string name="no">இல்லை</string>
     <string name="delete_downloaded_files_confirm">வட்டில் இருக்கும் பதிவிறக்கம் செய்யப்பட்ட அனைத்து கோப்புகளையும் அழிக்கவா?</string>
     <string name="feed_group_dialog_delete_message">இந்தக் குழுவை நீக்க வேண்டுமா?</string>
     <string name="delete">நீக்கு</string>
@@ -659,7 +658,6 @@
     <string name="streams_notifications_network_title">தேவையான பிணைய இணைப்பு</string>
     <string name="any_network">எந்த பிணையமும்</string>
     <string name="check_for_updates">புதுப்பிப்புகளை சரிபார்க்கவும்</string>
-    <string name="auto_update_check_description">நியூபைப் தானாகவே புதிய பதிப்புகள் அவ்வப்போது சரிபார்க்கலாம் மற்றும் அவை கிடைத்தவுடன் உங்களுக்குத் தெரிவிக்கலாம்.\n இதை இயக்க விரும்புகிறீர்களா?</string>
     <string name="manual_update_description">புதிய பதிப்புகளை கைமுறையாக சரிபார்க்கவும்</string>
     <string name="minimize_on_exit_title">பயன்பாட்டு சுவிட்சில் குறைக்கவும்</string>
     <string name="minimize_on_exit_summary">முதன்மையான வீடியோ பிளேயரிடமிருந்து பிற பயன்பாட்டிற்கு மாறும்போது செயல் - %s</string>

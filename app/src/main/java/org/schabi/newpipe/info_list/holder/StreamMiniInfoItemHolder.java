@@ -13,7 +13,6 @@ import org.schabi.newpipe.database.stream.model.StreamStateEntity;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.info_list.InfoItemBuilder;
-import org.schabi.newpipe.ktx.ViewUtils;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.Localization;
@@ -114,21 +113,6 @@ public class StreamMiniInfoItemHolder extends InfoItemHolder {
         }
     }
 
-    @Override
-    public void updateState(final InfoItem infoItem,
-                            final HistoryRecordManager historyRecordManager) {
-        progressLoad.set(null);
-        final StreamInfoItem item = (StreamInfoItem) infoItem;
-
-        if (DependentPreferenceHelper.getPositionsInListsEnabled(itemProgressView.getContext())) {
-            loadProgress(infoItem, historyRecordManager,
-                    state -> animateProgress(item, state),
-                    this::animateProgressHidden);
-        } else {
-            animateProgressHidden();
-        }
-    }
-
     private void loadProgress(final InfoItem infoItem,
                               final HistoryRecordManager historyRecordManager,
                               final Consumer<StreamStateEntity> onState,
@@ -147,28 +131,6 @@ public class StreamMiniInfoItemHolder extends InfoItemHolder {
         itemProgressView.setMax((int) item.getDuration());
         itemProgressView.setProgress((int) TimeUnit.MILLISECONDS
                 .toSeconds(state.getProgressMillis()));
-    }
-
-    private void animateProgress(final StreamInfoItem item, final StreamStateEntity state) {
-        if (item.getDuration() > 0 && !StreamTypeUtil.isLiveStream(item.getStreamType())) {
-            itemProgressView.setMax((int) item.getDuration());
-            if (itemProgressView.getVisibility() == View.VISIBLE) {
-                itemProgressView.setProgressAnimated((int) TimeUnit.MILLISECONDS
-                        .toSeconds(state.getProgressMillis()));
-            } else {
-                itemProgressView.setProgress((int) TimeUnit.MILLISECONDS
-                        .toSeconds(state.getProgressMillis()));
-                ViewUtils.animate(itemProgressView, true, 500);
-            }
-        } else {
-            animateProgressHidden();
-        }
-    }
-
-    private void animateProgressHidden() {
-        if (itemProgressView.getVisibility() == View.VISIBLE) {
-            ViewUtils.animate(itemProgressView, false, 500);
-        }
     }
 
     private void enableLongClick(final StreamInfoItem item) {

@@ -28,9 +28,12 @@ internal class TournesolSecretState(private val clock: () -> Long = System::curr
         return clock() - lastScan >= SECRET_SCAN_COOLDOWN_MS
     }
 
-    fun recordScan(found: Pair<String, String>?) {
+    fun recordScan() {
         lastScanMillis = clock()
-        found?.let { secrets = it }
+    }
+
+    fun remember(accepted: Pair<String, String>) {
+        secrets = accepted
     }
 }
 
@@ -61,7 +64,7 @@ class TournesolSecretExtractor internal constructor(
             }
 
             if (!emitter.isDisposed) {
-                state.recordScan(secrets)
+                state.recordScan()
                 emitter.onSuccess(secrets ?: FALLBACK_CREDENTIALS)
             }
         }
@@ -73,6 +76,8 @@ class TournesolSecretExtractor internal constructor(
         private val SHARED_STATE = TournesolSecretState()
 
         internal fun getDefaultOrCachedSecrets(): Pair<String, String> = SHARED_STATE.current()
+
+        internal fun rememberAccepted(secrets: Pair<String, String>) = SHARED_STATE.remember(secrets)
 
         internal fun httpFetch(): (String) -> String {
             val client = (TournesolHttpClient.provider() ?: OkHttpClient())

@@ -284,3 +284,16 @@ internal fun LollipopHeadsRow(
         }
     }
 }
+
+internal val LOLLIPOP_COLORS = mapOf(
+    "reliability" to Color(0xFF4F77DD),
+    "pedagogy" to Color(0xFFC28BED),
+    "importance" to Color(0xFFDC8A5D),
+    "layman_friendly" to Color(0xFF4BB061),
+    "entertaining_relaxing" to Color(0xFFD8B36D),
+    "engaging" to Color(0xFFDFC642),
+    "diversity_inclusion" to Color(0xFF76C6CB),
+    "better_habits" to Color(0xFF9DD654),
+    "backfire_risk" to Color(0xFFD37A80),
+    "largely_recommended" to Color(0xFFFFCA1D)
+)

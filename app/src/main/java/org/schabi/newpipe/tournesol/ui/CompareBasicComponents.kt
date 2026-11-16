@@ -1,7 +1,12 @@
 package org.schabi.newpipe.tournesol.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -20,14 +25,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -271,3 +281,36 @@ internal fun CompactInitialPromptHeader(
         }
     }
 }
+
+@Composable
+internal fun compareMetaTitleColor(): Color {
+    return MaterialTheme.colorScheme.onSurface.copy(alpha = 0.94f)
+}
+
+@Composable
+internal fun compareMetaUploaderColor(): Color {
+    return lerp(
+        MaterialTheme.colorScheme.onSurfaceVariant,
+        MaterialTheme.colorScheme.primary,
+        0.26f
+    ).copy(alpha = 0.82f)
+}
+
+@Composable
+internal fun shadedAccent(accent: Color): Color {
+    return colorResource(R.color.tournesol_accent_shade).compositeOver(accent)
+}
+
+@Composable
+internal fun rememberPlayingPulse(): State<Float> = rememberInfiniteTransition(label = "playing").animateFloat(
+    initialValue = 1f,
+    targetValue = 1f,
+    animationSpec = infiniteRepeatable(
+        keyframes {
+            durationMillis = 2400
+            1f at 1400 using FastOutSlowInEasing
+            0.8f at 1900 using FastOutSlowInEasing
+        }
+    ),
+    label = "playingAlpha"
+)

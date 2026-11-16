@@ -398,7 +398,6 @@
     <string name="peertube_instance_add_fail">ไม่สามารถตรวจสอบอินสแตนซ์ได้</string>
     <string name="peertube_instance_add_https_only">รับรองเฉพาะที่อยู่ URL แบบ HTTPS</string>
     <string name="notification_action_nothing">ไม่มี</string>
-    <string name="no">ไม่</string>
     <string name="yes">ใช่/ตกลง</string>
     <string name="videos_string">วิดีโอ</string>
     <string name="mute">ปิดเสียง</string>

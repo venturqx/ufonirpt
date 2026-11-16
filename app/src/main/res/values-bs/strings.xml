@@ -115,7 +115,6 @@
     <string name="seek_duration_title">Vrijeme premotavanja naprijed/nazad</string>
     <string name="clear_queue_confirmation_description">Aktivni pokretni red će biti zamijenjen</string>
     <string name="yes">Da</string>
-    <string name="no">Ne</string>
     <string name="search_with_service_name">Pretraži %1$s</string>
     <string name="search_with_service_name_and_filter">Pretraži %1$s (%2$s)</string>
     <string name="tab_bookmarks_short">Plejliste</string>
@@ -481,7 +480,6 @@
     <string name="updates_setting_title">Nadogradnje</string>
     <string name="updates_setting_description">Prikaži obavještenje za podsticanje ažuriranja aplikacije kada je dostupna nova verzija</string>
     <string name="check_for_updates">Provjeri ažuriranja</string>
-    <string name="auto_update_check_description">NewPipe može automatski provjeravati nove verzije s vremena na vrijeme i obavijestiti vas kada budu dostupne.\nŽelite li ovo omogućiti?</string>
     <string name="manual_update_description">Ručno provjerite nove verzije</string>
     <string name="minimize_on_exit_title">Minimiziraj pri prebacivanju aplikacija</string>
     <string name="minimize_on_exit_summary">Radnja prilikom prelaska na drugu aplikaciju iz glavnog video plejera — %s</string>

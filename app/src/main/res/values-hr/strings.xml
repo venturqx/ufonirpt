@@ -802,12 +802,9 @@
     </plurals>
     <string name="disable_media_tunneling_automatic_info">Tuneliranje medija je standardno deaktivirano na tvom uređaju jer je poznato da model tvog uređaja to ne podržava.</string>
     <string name="yes">Da</string>
-    <string name="no">Ne</string>
     <string name="use_exoplayer_decoder_fallback_summary">Aktiviraj ovu opciju ako imaš problema s inicijaliziranjem dekodera, što vraća dekodere nižeg prioriteta ako inicijaliziranje primarnih dekodera ne uspije. To može rezultirati lošijim performansama reprodukcije u odnosu na korištenje primarnih dekodera</string>
     <string name="error_insufficient_storage">Nedovoljno memorije na uređaju</string>
     <string name="settings_category_backup_restore_title">Spremanje sigurnosne kopije i obnavljanje</string>
-    <string name="auto_update_check_description">NewPipe može automatski tražiti nove verzije i obavijestiti te.
-\nŽeliš li aktivirati tu mogućnost?</string>
     <string name="reset_settings_title">Obnovi postavke</string>
     <string name="reset_settings_summary">Obnovi sve postavke na zadane vrijednosti</string>
     <string name="reset_all_settings">Obnavljanje svih postavki odbacit će sve tvoje postavljene postavke i aplikacija će se ponovo pokrenuti.

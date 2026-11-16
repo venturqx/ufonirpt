@@ -622,7 +622,6 @@
     <string name="progressive_load_interval_title">Cabirka soodaarida udhexeeya</string>
     <string name="crash_the_player">Jabi Daaraha</string>
     <string name="yes">Haa</string>
-    <string name="no">Maya</string>
     <string name="search_with_service_name">Raadi %1$s</string>
     <string name="search_with_service_name_and_filter">Raadi %1$s (%2$s)</string>
     <string name="faq_title">Su\'aalaha Badiya La Weydiiyo</string>

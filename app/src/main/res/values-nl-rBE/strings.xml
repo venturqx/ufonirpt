@@ -619,7 +619,6 @@
     <string name="notification_actions_summary_android13">Bewerk elke meldingsactie hieronder door erop te tikken. De eerste drie acties (afspelen/pauzeren, vorige en volgende) zijn ingesteld door het systeem en kunnen niet worden aangepast.</string>
     <string name="progressive_load_interval_title">Intervalgrootte voor afspelen laden</string>
     <string name="yes">Ja</string>
-    <string name="no">Nee</string>
     <string name="ignore_hardware_media_buttons_summary">Handig, bijvoorbeeld, als je een hoofdtelefoon gebruikte met kapotte fysieke knoppen</string>
     <string name="prefer_descriptive_audio_title">Verkies beschrijvende audio</string>
     <string name="prefer_original_audio_title">Verkies originele audio</string>

@@ -795,11 +795,8 @@
     <string name="audio_track_name">%1$s %2$s</string>
     <string name="error_insufficient_storage">Ikke nok ledig plads på enheden</string>
     <string name="yes">Ja</string>
-    <string name="no">Nej</string>
     <string name="reset_settings_title">Nulstil indstillinger</string>
     <string name="reset_settings_summary">Nulstil alle indstillinger til deres standardværdier</string>
-    <string name="auto_update_check_description">NewPipe kan automatisk tjekke efter nye versioner indimellem og give dig besked, når de er tilgængelige.
-\nØnsker du at aktivere dette?</string>
     <string name="reset_all_settings">Hvis du nulstiller alle indstillinger, kasseres alle dine foretrukne indstillinger, og appen genstartes.
 \n
 \nEr du sikker på, at du vil fortsætte?</string>

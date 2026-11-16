@@ -227,7 +227,10 @@ object TournesolAuthManager {
         return performTokenRequest(initialSecrets, command).onErrorResumeNext { error ->
             if (error is TokenEndpointException && error.isInvalidClient) {
                 TournesolSecretExtractor().extractSecrets()
-                    .flatMap { refreshedSecrets -> performTokenRequest(refreshedSecrets, command) }
+                    .flatMap { refreshedSecrets ->
+                        performTokenRequest(refreshedSecrets, command)
+                            .doOnSuccess { TournesolSecretExtractor.rememberAccepted(refreshedSecrets) }
+                    }
             } else {
                 Single.error(error)
             }

@@ -137,7 +137,7 @@ class TournesolTokenEndpointTest {
         assertTrue(error.isInvalidGrant)
         assertFalse(error.isInvalidClient)
         assertEquals(
-            """Token refresh failed: 400 {"error":"invalid_grant"}""",
+            "Token refresh failed: 400",
             error.message
         )
     }
@@ -151,7 +151,7 @@ class TournesolTokenEndpointTest {
         assertEquals(401, error.httpStatus)
         assertTrue(error.isInvalidClient)
         assertFalse(error.isInvalidGrant)
-        assertEquals("""Login failed: 401 {"error":"invalid_client"}""", error.message)
+        assertEquals("Login failed: 401", error.message)
     }
 
     @Test
@@ -164,7 +164,7 @@ class TournesolTokenEndpointTest {
         assertNull(error.oauthError)
         assertFalse(error.isInvalidGrant)
         assertFalse(error.isInvalidClient)
-        assertEquals("Token refresh failed: 500 <html>Bad Gateway</html>", error.message)
+        assertEquals("Token refresh failed: 500", error.message)
     }
 
     @Test

@@ -810,10 +810,7 @@
     <string name="show_less">Mostrar menos</string>
     <string name="error_insufficient_storage">Não há espaço livre suficiente no dispositivo</string>
     <string name="yes">Sim</string>
-    <string name="no">Não</string>
     <string name="settings_category_backup_restore_title">Backup &amp; Restauração</string>
-    <string name="auto_update_check_description">O NewPipe pode verificar automaticamente se há novas versões de tempos em tempos e notificá-lo quando elas estiverem disponíveis.
-\nDeseja ativar essa opção?</string>
     <string name="reset_settings_title">Restaurar configurações</string>
     <string name="reset_settings_summary">Restaurar todas as configurações para seus valores padrão</string>
     <string name="reset_all_settings">A restauração de todas as configurações descartará todas as suas configurações preferidas e reiniciará o aplicativo.

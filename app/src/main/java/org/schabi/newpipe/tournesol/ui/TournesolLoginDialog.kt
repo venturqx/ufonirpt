@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
 import org.schabi.newpipe.R
@@ -231,5 +232,24 @@ internal fun LoginDialogContent(
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun TournesolLoginDialog(
+    inProgress: Boolean,
+    errorMessage: String?,
+    onDismiss: () -> Unit,
+    onRegister: () -> Unit,
+    onLogin: (String, String) -> Unit
+) {
+    Dialog(onDismissRequest = { if (!inProgress) onDismiss() }) {
+        LoginDialogContent(
+            inProgress = inProgress,
+            errorMessage = errorMessage,
+            onDismiss = onDismiss,
+            onRegister = onRegister,
+            onLogin = onLogin
+        )
     }
 }

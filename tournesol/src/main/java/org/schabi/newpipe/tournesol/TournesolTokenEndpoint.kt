@@ -52,7 +52,7 @@ class TournesolTokenEndpoint(
                 throw TokenEndpointException(
                     httpStatus = response.code,
                     oauthError = parseOAuthError(body),
-                    message = "${command.errorLabel}: ${response.code} $body"
+                    message = "${command.errorLabel}: ${response.code}"
                 )
             }
             parseGrant(body, (command as? TokenCommand.Refresh)?.refreshToken)

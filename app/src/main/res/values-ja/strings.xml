@@ -782,9 +782,6 @@
     <string name="error_insufficient_storage">デバイスの空き容量が不足しています</string>
     <string name="settings_category_backup_restore_title">バックアップと復元</string>
     <string name="yes">はい</string>
-    <string name="no">いいえ</string>
-    <string name="auto_update_check_description">NewPipe は定期的に新しいバージョンを自動的にチェックし、更新可能になると通知します。
-\n有効にしますか？</string>
     <string name="reset_settings_title">設定をリセット</string>
     <string name="reset_settings_summary">全ての設定をデフォルト状態にリセットします</string>
     <string name="reset_all_settings">全ての設定をリセットすると、優先設定が全て破棄され、アプリが再起動します。

@@ -11,7 +11,6 @@
     <string name="upload_date_text">တင်ခဲ့သည် %1$s</string>
     <string name="no_player_found">တိုက်ရိုက်ကြည့်ရန် ပလေယာမရှိပါ။VLCသွင်းမလား။</string>
     <string name="yes">ဟုတ်တယ်</string>
-    <string name="no">မဟုတ်ပါ</string>
     <string name="open_in_browser">ဒီမီနူးအိုင်တမ်ကဝဘ်ဘရောက်ဇာထဲမှာဗီဒီယိုသို့မဟုတ်အသံဖိုင်ကိုဖွင့်မည်ဖြစ်သည်</string>
     <string name="open_with">မည်သို့ ဖွင့်မည်ရွေးချယ်ပါ</string>
     <string name="share">မျှဝေမည်</string>

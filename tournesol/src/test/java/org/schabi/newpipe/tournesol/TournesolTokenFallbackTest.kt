@@ -176,6 +176,19 @@ class TournesolTokenFallbackTest {
     }
 
     @Test
+    fun `rescanned secrets the server rejects are not used by the next request`() {
+        val server = FakeTournesol(SITE_WITH_ROTATED_SECRETS) { 401 to INVALID_CLIENT }
+        serve(server)
+        TournesolAuthManager.performTokenRefresh("old-refresh").test()
+        val builtInAuthorization = server.tokenAuthorizations[0]
+        server.tokenAuthorizations.clear()
+
+        TournesolAuthManager.performTokenRefresh("old-refresh").test()
+
+        assertEquals(builtInAuthorization, server.tokenAuthorizations[0])
+    }
+
+    @Test
     fun `failed rescan retries once with the built-in secrets`() {
         val server = FakeTournesol(emptyMap()) { 401 to INVALID_CLIENT }
         serve(server)
