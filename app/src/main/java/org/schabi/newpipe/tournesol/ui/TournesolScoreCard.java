@@ -2,13 +2,9 @@ package org.schabi.newpipe.tournesol.ui;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -20,7 +16,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
 
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.tournesol.CriterionDistribution;
@@ -30,13 +25,10 @@ import org.schabi.newpipe.tournesol.TournesolEntityParser;
 import org.schabi.newpipe.tournesol.TournesolHelper;
 import org.schabi.newpipe.tournesol.TournesolRating;
 import org.schabi.newpipe.tournesol.TournesolScoreCache;
-import org.schabi.newpipe.views.DistributionCurve;
-import org.schabi.newpipe.views.DistributionCurveView;
 import org.schabi.newpipe.views.ScoreCacheUrls;
 import org.schabi.newpipe.views.ScoreCardLoad;
 import org.schabi.newpipe.views.SkeletonPillDrawable;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,24 +43,9 @@ public class TournesolScoreCard extends LinearLayout {
         void onRatingLoaded(boolean hasInsufficientReason, long score);
     }
 
-    private static final class DescriptionRow {
-        private final LinearLayout root;
-        private final TextView title;
-        private final TextView text;
-        private final LinearLayout miniChart;
-
-        DescriptionRow(final LinearLayout root, final TextView title, final TextView text,
-                       final LinearLayout miniChart) {
-            this.root = root;
-            this.title = title;
-            this.text = text;
-            this.miniChart = miniChart;
-        }
-    }
-
-    private static final int CHART_HEIGHT_DP = 28;
-
     private final Map<String, CriterionDistribution> criteriaDistributions = new LinkedHashMap<>();
+    private final TournesolCriteriaChart criteriaChart =
+            new TournesolCriteriaChart(getContext(), criteriaDistributions);
     private final CompositeDisposable disposables = new CompositeDisposable();
     private final ScoreCardLoad load = new ScoreCardLoad();
 
@@ -334,166 +311,11 @@ public class TournesolScoreCard extends LinearLayout {
         }
     }
 
-    private List<Drawable> loadRadarIcons(final List<CriterionScore> entries) {
-        final List<Drawable> icons = new ArrayList<>();
-        final int iconSizePx = dpToPx(32);
-        for (final CriterionScore entry : entries) {
-            final TournesolCriterionStyle style =
-                    TournesolCriterionStyle.find(entry.getCriteria());
-            if (style != null) {
-                final Drawable d = ContextCompat.getDrawable(getContext(), style.getIconRes());
-                if (d != null) {
-                    d.setBounds(0, 0, iconSizePx, iconSizePx);
-                }
-                icons.add(d);
-            } else {
-                icons.add(null);
-            }
-        }
-        return icons;
-    }
-
-    private int[] criterionColors(final List<CriterionScore> entries) {
-        final int shade = ContextCompat.getColor(getContext(), R.color.tournesol_accent_shade);
-        final int[] colors = new int[entries.size()];
-        for (int i = 0; i < entries.size(); i++) {
-            final TournesolCriterionStyle style =
-                    TournesolCriterionStyle.find(entries.get(i).getCriteria());
-            colors[i] = ColorUtils.compositeColors(
-                    shade, style != null ? style.getColor() : Color.WHITE);
-        }
-        return colors;
-    }
-
     private void createLollipopChart(final List<CriterionScore> entries) {
-        final LinearLayout wrapper = createChartWrapper();
-        final LollipopChartView lollipopView = createLollipopView(entries);
-        final DescriptionRow descRow = createDescriptionRow();
-
-        wrapper.addView(lollipopView);
-        wrapper.addView(descRow.root);
-
-        lollipopView.setOnSelectionChangedListener(
-                index -> onCriterionSelected(entries, index, descRow));
-
         tournesolLollipopContainer.removeAllViews();
-        tournesolLollipopContainer.addView(wrapper);
+        tournesolLollipopContainer.addView(criteriaChart.create(entries));
         tournesolLollipopContainer.setVisibility(VISIBLE);
         tournesolCriteriaSection.setVisibility(VISIBLE);
-    }
-
-    private LinearLayout createChartWrapper() {
-        final LinearLayout wrapper = new LinearLayout(getContext());
-        wrapper.setOrientation(LinearLayout.VERTICAL);
-        wrapper.setGravity(Gravity.CENTER_HORIZONTAL);
-        wrapper.setClipChildren(false);
-        wrapper.setClipToPadding(false);
-        return wrapper;
-    }
-
-    private LollipopChartView createLollipopView(final List<CriterionScore> entries) {
-        final List<Drawable> icons = loadRadarIcons(entries);
-        final int[] colors = criterionColors(entries);
-        final LollipopChartView lollipopView = new LollipopChartView(
-                getContext(), entries, icons, colors, dpToPx(18));
-
-        final int glowPadding = dpToPx(8);
-        final LinearLayout.LayoutParams chartParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        lollipopView.setLayoutParams(chartParams);
-        lollipopView.setPadding(glowPadding, glowPadding, glowPadding, glowPadding);
-        return lollipopView;
-    }
-
-    private DescriptionRow createDescriptionRow() {
-        final LinearLayout root = new LinearLayout(getContext());
-        root.setOrientation(LinearLayout.VERTICAL);
-        final LinearLayout.LayoutParams rootParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        rootParams.topMargin = dpToPx(12);
-        root.setLayoutParams(rootParams);
-        root.setVisibility(GONE);
-
-        final LinearLayout titleRow = new LinearLayout(getContext());
-        titleRow.setOrientation(LinearLayout.HORIZONTAL);
-        titleRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        final TextView title = createDescriptionTitle();
-        final LinearLayout miniChart = createMiniChartContainer();
-        final TextView text = createDescriptionText();
-
-        titleRow.addView(title);
-        titleRow.addView(miniChart);
-        root.addView(titleRow);
-        root.addView(text);
-        return new DescriptionRow(root, title, text, miniChart);
-    }
-
-    private TextView createDescriptionTitle() {
-        final TextView title = new TextView(getContext());
-        title.setLayoutParams(new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(ContextCompat.getColor(getContext(), R.color.tournesol_content));
-        title.setMaxLines(1);
-        return title;
-    }
-
-    private TextView createDescriptionText() {
-        final TextView text = new TextView(getContext());
-        final LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        textParams.topMargin = dpToPx(4);
-        text.setLayoutParams(textParams);
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        text.setLineSpacing(dpToPx(2), 1f);
-        text.setTextColor(ContextCompat.getColor(getContext(), R.color.tournesol_content_muted));
-        return text;
-    }
-
-    private LinearLayout createMiniChartContainer() {
-        final LinearLayout miniChart = new LinearLayout(getContext());
-        final LinearLayout.LayoutParams miniParams = new LinearLayout.LayoutParams(
-                dpToPx(64), LinearLayout.LayoutParams.WRAP_CONTENT);
-        miniParams.setMarginStart(dpToPx(16));
-        miniChart.setLayoutParams(miniParams);
-        return miniChart;
-    }
-
-    private void onCriterionSelected(final List<CriterionScore> entries,
-                                     @Nullable final Integer index,
-                                     final DescriptionRow descRow) {
-        if (index == null) {
-            descRow.root.setVisibility(GONE);
-            return;
-        }
-        final CriterionScore entry = entries.get(index);
-        final TournesolCriterionStyle style =
-                TournesolCriterionStyle.find(entry.getCriteria());
-        if (style != null) {
-            descRow.title.setText(style.getLabelRes());
-            descRow.text.setText(style.getDescriptionRes());
-            descRow.root.setVisibility(VISIBLE);
-            showMiniChart(descRow.miniChart, entry.getCriteria());
-        }
-    }
-
-    private void showMiniChart(final LinearLayout miniChart, final String criteria) {
-        miniChart.removeAllViews();
-        final CriterionDistribution data = criteriaDistributions.get(criteria);
-        if (data != null) {
-            final View chart = createDistributionChart(
-                    data.getBins(), data.getDistribution());
-            chart.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dpToPx(CHART_HEIGHT_DP)));
-            miniChart.addView(chart);
-            miniChart.setVisibility(VISIBLE);
-        } else {
-            miniChart.setVisibility(GONE);
-        }
     }
 
     private void fetchTournesolDistribution() {
@@ -529,19 +351,8 @@ public class TournesolScoreCard extends LinearLayout {
         }
         tournesolDistributionContainer.removeAllViews();
         tournesolDistributionContainer.addView(
-                createDistributionChart(lr.getBins(), lr.getDistribution()));
+                criteriaChart.createDistributionChart(lr.getBins(), lr.getDistribution()));
         tournesolDistributionContainer.setVisibility(VISIBLE);
-    }
-
-    private View createDistributionChart(final int[] bins, final int[] distribution) {
-        if (!DistributionCurve.isDrawable(bins, distribution)) {
-            return new View(getContext());
-        }
-        final View curveView = new DistributionCurveView(
-                getContext(), bins, distribution, dpToPx(3) / 2f);
-        curveView.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dpToPx(CHART_HEIGHT_DP)));
-        return curveView;
     }
 
     private int dpToPx(final float dp) {
