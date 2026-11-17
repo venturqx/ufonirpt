@@ -87,11 +87,6 @@ internal class CompareController(
         }
     }
 
-    fun unpin(entry: StreamHistoryEntry) {
-        CompareRepository.buildTournesolUid(entry.streamEntity.url, entry.streamEntity.serviceId)
-            ?.let(rateLater::unflag)
-    }
-
     fun pin(entry: StreamHistoryEntry) {
         CompareRepository.buildTournesolUid(entry.streamEntity.url, entry.streamEntity.serviceId)
             ?.let { rateLater.flag(it, entry.streamEntity, OffsetDateTime.now()) }

@@ -13,9 +13,6 @@ internal sealed interface CompareHistoryState {
     val entries: List<StreamHistoryEntry>
         get() = emptyList()
 
-    val pinned: Set<Pair<Int, String>>
-        get() = emptySet()
-
     val bookmarked: Set<Pair<Int, String>>
         get() = emptySet()
 
@@ -39,8 +36,7 @@ internal sealed interface CompareHistoryState {
 
     data class Ready(
         override val entries: List<StreamHistoryEntry>,
-        override val pinned: Set<Pair<Int, String>> = emptySet(),
-        override val bookmarked: Set<Pair<Int, String>> = pinned,
+        override val bookmarked: Set<Pair<Int, String>> = emptySet(),
         override val notes: Map<Pair<Int, String>, String> = emptyMap()
     ) : CompareHistoryState {
         override val noPairMessageRes = R.string.compare_history_unavailable
@@ -70,14 +66,15 @@ internal fun prepareHistory(
                 entry.streamEntity.url == current.url
         }
     }
-    val pinned = sorted.take(active.size).mapTo(HashSet(), ::streamKey) +
-        active.map { it.stream.serviceId to it.stream.url }
+    val bookmarked = sorted.take(active.size).mapTo(HashSet(), ::streamKey) +
+        active.map { it.stream.serviceId to it.stream.url } +
+        merged.inactiveKeys
     return if (filtered.isEmpty()) {
         CompareHistoryState.Empty
     } else {
         val notes = rateLater.filter { it.note.isNotBlank() }
             .associate { (it.stream.serviceId to it.stream.url) to it.note }
-        CompareHistoryState.Ready(filtered, pinned, pinned + merged.inactiveKeys, notes)
+        CompareHistoryState.Ready(filtered, bookmarked, notes)
     }
 }
 
@@ -109,7 +106,7 @@ private fun withRateLaterFirst(
         flagged.active
     }
     val (active, inactive) = rateLater.partition { it.active }
-    val pinned = active.sortedByDescending { it.flaggedAt }.map { flagged ->
+    val activeEntries = active.sortedByDescending { it.flaggedAt }.map { flagged ->
         flaggedHistory[flagged.uid] ?: syntheticEntry(flagged)
     }
     val missingInactive = inactive.filter { it.uid !in flaggedHistory }.map(::syntheticEntry)
@@ -119,7 +116,7 @@ private fun withRateLaterFirst(
     } else {
         (rest + missingInactive).sortedByDescending { it.accessDate }
     }
-    return RateLaterMerge(pinned + history, inactiveKeys)
+    return RateLaterMerge(activeEntries + history, inactiveKeys)
 }
 
 private fun syntheticEntry(flagged: RateLaterEntry): StreamHistoryEntry = StreamHistoryEntry(

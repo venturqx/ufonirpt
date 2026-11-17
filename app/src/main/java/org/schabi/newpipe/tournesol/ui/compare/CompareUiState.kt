@@ -88,8 +88,6 @@ class CompareUiState {
     val historyEntries: List<StreamHistoryEntry>
         get() = history.entries
 
-    fun isPinned(entry: StreamHistoryEntry?): Boolean = entry != null && streamKey(entry) in history.pinned
-
     fun isBookmarked(entry: StreamHistoryEntry?): Boolean = entry != null && streamKey(entry) in history.bookmarked
 
     fun noteOf(entry: StreamHistoryEntry): String = history.notes[streamKey(entry)].orEmpty()

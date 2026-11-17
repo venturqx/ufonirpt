@@ -88,34 +88,24 @@ class RateLaterTest {
     }
 
     @Test
-    fun `only flagged entries are marked pinned`() {
+    fun `only flagged entries are marked bookmarked`() {
         rig.rateLater.flag(UID_A, streamEntity(URL_A), t4)
 
         rig.historyChanged(listOf(historyEntry(URL_A, 1, t1), historyEntry(URL_B, 2, t2)))
 
-        assertEquals(listOf(true, false), state.historyEntries.map(state::isPinned))
+        assertEquals(listOf(true, false), state.historyEntries.map(state::isBookmarked))
     }
 
     @Test
-    fun `a flagged current video is marked pinned`() {
+    fun `a flagged current video is marked bookmarked`() {
         rig.close()
         val videoRig = CompareRig(videoRef(URL_A))
         videoRig.rateLater.flag(UID_A, streamEntity(URL_A), t4)
 
         videoRig.historyChanged(listOf(historyEntry(URL_B, 2, t2)))
 
-        assertTrue(videoRig.state.isPinned(videoRig.state.currentEntry))
+        assertTrue(videoRig.state.isBookmarked(videoRig.state.currentEntry))
         videoRig.close()
-    }
-
-    @Test
-    fun `unpinning drops the flag`() {
-        rig.rateLater.flag(UID_A, streamEntity(URL_A), t4)
-        rig.historyChanged(listOf(historyEntry(URL_A, 1, t1)))
-
-        rig.controller.unpin(state.historyEntries.single())
-
-        assertFalse(rig.rateLater.isFlagged(UID_A))
     }
 
     @Test
@@ -159,15 +149,14 @@ class RateLaterTest {
     }
 
     @Test
-    fun `unpinning keeps the video as an inactive bookmark`() {
+    fun `unflagging keeps the video as an inactive bookmark`() {
         rig.rateLater.flag(UID_A, streamEntity(URL_A), t4)
         rig.historyChanged(listOf(historyEntry(URL_A, 1, t1), historyEntry(URL_B, 2, t2)))
 
-        rig.controller.unpin(state.historyEntries.first())
+        rig.rateLater.unflag(UID_A)
         rig.historyChanged(listOf(historyEntry(URL_A, 1, t1), historyEntry(URL_B, 2, t2)))
 
         assertEquals(listOf(URL_B, URL_A), shownUrls())
-        assertEquals(listOf(false, false), state.historyEntries.map(state::isPinned))
         assertEquals(listOf(false, true), state.historyEntries.map(state::isBookmarked))
     }
 
