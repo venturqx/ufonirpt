@@ -269,12 +269,12 @@ class VideoDetailFragment :
 
     private fun syncMainPlayerFullscreenWithOrientation() {
         val connectedPlayer = player ?: return
-        val mainUi = connectedPlayer.UIs().get(MainPlayerUi::class) ?: return
+        val mainUi = connectedPlayer.UIs().get(MainPlayerUi::class)
         if (DeviceUtils.isLandscape(requireContext())) {
             // If the video is playing but orientation changed
             // let's make the video in fullscreen again
             checkLandscape(connectedPlayer)
-        } else if (mainUi.isFullscreen && !mainUi.isVerticalVideo &&
+        } else if (mainUi != null && mainUi.isFullscreen && !mainUi.isVerticalVideo &&
             // Tablet UI has orientation-independent fullscreen
             !DeviceUtils.isTablet(activity)
         ) {
