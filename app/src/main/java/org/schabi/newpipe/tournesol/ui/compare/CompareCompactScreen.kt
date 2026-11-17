@@ -42,6 +42,9 @@ import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.ComparePairSelection
 import org.schabi.newpipe.tournesol.CompareRepository
 import org.schabi.newpipe.tournesol.CriteriaScore
+import org.schabi.newpipe.tournesol.ui.CompareCriterion
+import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.LocalCompareScale
 import org.schabi.newpipe.tournesol.ui.login.TournesolLoginDialog
 import org.schabi.newpipe.tournesol.ui.lollipop.LollipopPickerWithIntro
 
@@ -52,14 +55,6 @@ private val COMPACT_DIMENSIONS = listOf(
         iconRes = R.drawable.logo_small
     )
 ) + EXTRA_CRITERIA
-
-@Composable
-private fun WithScores(
-    state: CompareUiState,
-    content: @Composable (scores: Map<String, Int>, mainScore: Int) -> Unit
-) {
-    content(state.extraScores, state.score)
-}
 
 @Composable
 internal fun CompareCompactScreen(
@@ -439,25 +434,23 @@ private fun CompareCompactRatingSection(
                 .fillMaxWidth()
                 .background(colorResource(R.color.tournesol_surface_band))
         ) {
-            WithScores(state) { scores, mainScore ->
-                LollipopPickerWithIntro(
-                    pairKey = pairKey,
-                    scores = scores,
-                    onScoreChange = onExtraScoreChange,
-                    mainScore = mainScore,
-                    onMainScoreChange = onScoreChange,
-                    mainSubmitted = state.submitted,
-                    submitInProgress = state.submitInProgress,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = horizontalPadding),
-                    hoistedDragScore = pickerDragScore,
-                    progress = state.picker,
-                    showDescription = showDescription,
-                    onSubmit1Request = onSubmitCriterion,
-                    onSubmitExtrasBatch = onSubmitExtrasBatch
-                )
-            }
+            LollipopPickerWithIntro(
+                pairKey = pairKey,
+                scores = state.extraScores,
+                onScoreChange = onExtraScoreChange,
+                mainScore = state.score,
+                onMainScoreChange = onScoreChange,
+                mainSubmitted = state.submitted,
+                submitInProgress = state.submitInProgress,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalPadding),
+                hoistedDragScore = pickerDragScore,
+                progress = state.picker,
+                showDescription = showDescription,
+                onSubmit1Request = onSubmitCriterion,
+                onSubmitExtrasBatch = onSubmitExtrasBatch
+            )
         }
     }
 }

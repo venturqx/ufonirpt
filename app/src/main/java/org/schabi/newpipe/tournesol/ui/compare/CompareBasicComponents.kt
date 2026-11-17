@@ -9,7 +9,6 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,20 +32,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.schabi.newpipe.R
+import org.schabi.newpipe.tournesol.ui.LocalCompareScale
 import org.schabi.newpipe.tournesol.ui.login.messageRes
 import org.schabi.newpipe.ui.components.common.LoadingIndicator
 
@@ -240,50 +236,6 @@ internal fun CompareStatusPanel(
 }
 
 @Composable
-internal fun CompactInitialPromptHeader(
-    modifier: Modifier = Modifier
-) {
-    val scale = LocalCompareScale.current
-    val template = stringResource(R.string.compare_compact_initial_prompt)
-    val parts = template.split("%1\$s", limit = 2)
-    val prefix = parts.getOrNull(0).orEmpty()
-    val suffix = parts.getOrNull(1).orEmpty()
-    val textStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
-    val textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Start,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (prefix.isNotEmpty()) {
-            Text(
-                text = prefix,
-                style = textStyle,
-                color = textColor,
-                textAlign = TextAlign.Start
-            )
-        }
-        Image(
-            painter = painterResource(R.drawable.logo_small),
-            contentDescription = null,
-            modifier = Modifier
-                .padding(horizontal = 4.dp * scale)
-                .size(16.dp * scale)
-        )
-        if (suffix.isNotEmpty()) {
-            Text(
-                text = suffix,
-                style = textStyle,
-                color = textColor,
-                textAlign = TextAlign.Start,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
 internal fun compareMetaTitleColor(): Color {
     return MaterialTheme.colorScheme.onSurface.copy(alpha = 0.94f)
 }
@@ -295,11 +247,6 @@ internal fun compareMetaUploaderColor(): Color {
         MaterialTheme.colorScheme.primary,
         0.26f
     ).copy(alpha = 0.82f)
-}
-
-@Composable
-internal fun shadedAccent(accent: Color): Color {
-    return colorResource(R.color.tournesol_accent_shade).compositeOver(accent)
 }
 
 @Composable
@@ -315,3 +262,37 @@ internal fun rememberPlayingPulse(): State<Float> = rememberInfiniteTransition(l
     ),
     label = "playingAlpha"
 )
+
+@Composable
+internal fun CompareSideLabel(
+    title: String,
+    uploader: String,
+    textAlign: TextAlign,
+    fixedTitleLines: Int? = null
+) {
+    val titleColor = compareMetaTitleColor()
+    val uploaderColor = compareMetaUploaderColor()
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelMedium,
+            color = titleColor,
+            textAlign = textAlign,
+            modifier = Modifier.fillMaxWidth(),
+            minLines = fixedTitleLines ?: 1,
+            maxLines = fixedTitleLines ?: 3,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (uploader.isNotBlank() || fixedTitleLines != null) {
+            Text(
+                text = uploader,
+                style = MaterialTheme.typography.labelSmall,
+                color = uploaderColor,
+                textAlign = textAlign,
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}

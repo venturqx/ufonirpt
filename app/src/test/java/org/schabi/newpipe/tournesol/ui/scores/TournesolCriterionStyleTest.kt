@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.schabi.newpipe.tournesol.ui.compare.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 
 private const val CRITERIA_COUNT = 9
 private const val ALPHA_SHIFT = 24

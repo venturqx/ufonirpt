@@ -68,7 +68,7 @@ import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CriteriaScore
 import org.schabi.newpipe.tournesol.SCORE_MAX
 import org.schabi.newpipe.tournesol.SCORE_MIN
-import org.schabi.newpipe.tournesol.ui.compare.shadedAccent
+import org.schabi.newpipe.tournesol.ui.shadedAccent
 
 private val SLIDER_BLUE = Color(0xFF4F9EFF)
 private val SLIDER_RED = Color(0xFFFF5A5F)

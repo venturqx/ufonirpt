@@ -17,6 +17,7 @@ import org.schabi.newpipe.database.history.model.StreamHistoryEntry
 import org.schabi.newpipe.database.stream.model.StreamEntity
 import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.tournesol.ComparePairSelection
+import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 
 @RunWith(AndroidJUnit4::class)
 class CompareCompactScreenRestoreTest {

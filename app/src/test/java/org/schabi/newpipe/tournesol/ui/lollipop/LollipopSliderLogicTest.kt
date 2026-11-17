@@ -10,7 +10,7 @@ import org.junit.Test
 import org.schabi.newpipe.R
 import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CriteriaScore
-import org.schabi.newpipe.tournesol.ui.compare.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 
 class LollipopSliderLogicTest {
     private val extraIds = EXTRA_CRITERIA.map { it.id }

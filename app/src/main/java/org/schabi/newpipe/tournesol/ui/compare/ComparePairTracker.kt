@@ -8,6 +8,7 @@ import org.schabi.newpipe.tournesol.ComparisonScores
 import org.schabi.newpipe.tournesol.CriteriaScore
 import org.schabi.newpipe.tournesol.compareKeyFor
 import org.schabi.newpipe.tournesol.scoresWithCriterion
+import org.schabi.newpipe.tournesol.ui.defaultExtraScores
 
 internal class ComparePairTracker(
     private val state: CompareUiState,

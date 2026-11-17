@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,17 +41,17 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.schabi.newpipe.R
 import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CriteriaScore
-import org.schabi.newpipe.tournesol.ui.compare.CompactInitialPromptHeader
-import org.schabi.newpipe.tournesol.ui.compare.CompareCriterion
-import org.schabi.newpipe.tournesol.ui.compare.ComparePickerProgress
-import org.schabi.newpipe.tournesol.ui.compare.EXTRA_CRITERIA
-import org.schabi.newpipe.tournesol.ui.compare.compactDescriptionRes
+import org.schabi.newpipe.tournesol.ui.CompareCriterion
+import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.LocalCompareScale
+import org.schabi.newpipe.tournesol.ui.compactDescriptionRes
 
 @Composable
 internal fun LollipopPicker(
@@ -328,6 +329,50 @@ internal fun LollipopDescriptionRow(
                 text = stringResource(compactDescriptionRes(criterion.id)),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+internal fun CompactInitialPromptHeader(
+    modifier: Modifier = Modifier
+) {
+    val scale = LocalCompareScale.current
+    val template = stringResource(R.string.compare_compact_initial_prompt)
+    val parts = template.split("%1\$s", limit = 2)
+    val prefix = parts.getOrNull(0).orEmpty()
+    val suffix = parts.getOrNull(1).orEmpty()
+    val textStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
+    val textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (prefix.isNotEmpty()) {
+            Text(
+                text = prefix,
+                style = textStyle,
+                color = textColor,
+                textAlign = TextAlign.Start
+            )
+        }
+        Image(
+            painter = painterResource(R.drawable.logo_small),
+            contentDescription = null,
+            modifier = Modifier
+                .padding(horizontal = 4.dp * scale)
+                .size(16.dp * scale)
+        )
+        if (suffix.isNotEmpty()) {
+            Text(
+                text = suffix,
+                style = textStyle,
+                color = textColor,
+                textAlign = TextAlign.Start,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )

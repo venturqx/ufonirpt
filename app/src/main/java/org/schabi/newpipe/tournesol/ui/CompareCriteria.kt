@@ -1,6 +1,7 @@
-package org.schabi.newpipe.tournesol.ui.compare
+package org.schabi.newpipe.tournesol.ui
 
 import org.schabi.newpipe.R
+import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 
 internal data class CompareCriterion(
     val id: String,
@@ -58,4 +59,20 @@ internal val EXTRA_CRITERIA = listOf(
 
 internal fun defaultExtraScores(): Map<String, Int> {
     return EXTRA_CRITERIA.associate { it.id to 0 }
+}
+
+internal fun compactDescriptionRes(criterionId: String): Int {
+    return when (criterionId) {
+        COMPACT_MAIN_CRITERION_ID -> R.string.compare_criteria_desc_largely_recommended
+        "reliability" -> R.string.compare_criteria_desc_reliability
+        "pedagogy" -> R.string.compare_criteria_desc_pedagogy
+        "importance" -> R.string.compare_criteria_desc_importance
+        "layman_friendly" -> R.string.compare_criteria_desc_layman_friendly
+        "entertaining_relaxing" -> R.string.compare_criteria_desc_entertaining_relaxing
+        "engaging" -> R.string.compare_criteria_desc_engaging
+        "diversity_inclusion" -> R.string.compare_criteria_desc_diversity_inclusion
+        "better_habits" -> R.string.compare_criteria_desc_better_habits
+        "backfire_risk" -> R.string.compare_criteria_desc_backfire_risk
+        else -> R.string.compare_criteria_desc_largely_recommended
+    }
 }

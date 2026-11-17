@@ -2,9 +2,12 @@ package org.schabi.newpipe.tournesol.ui.lollipop
 
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
-import org.schabi.newpipe.tournesol.ui.compare.CompareCriterion
-import org.schabi.newpipe.tournesol.ui.compare.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.CompareCriterion
+import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 
 internal enum class LollipopHeadVariant { BAR, TAB }
 
@@ -110,4 +113,15 @@ internal class LollipopBarController(
             onScoreChange(criteria[index].id, value)
         }
     }
+}
+
+@Stable
+internal class ComparePickerProgress {
+    var pairKey: Any? = null
+    val activeIndex = mutableIntStateOf(EXTRA_CRITERIA.size)
+    val touchedCriteria = mutableStateOf(setOf<String>())
+    val allExtrasDone = mutableStateOf(false)
+    val submittedCriteria = mutableStateOf(setOf<String>())
+    val submittedExtraScores = mutableStateOf(mapOf<String, Int>())
+    val mainUnsaved = mutableStateOf(false)
 }

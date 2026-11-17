@@ -17,7 +17,9 @@ import org.schabi.newpipe.tournesol.CompareRecommendationItem
 import org.schabi.newpipe.tournesol.CompareSubmitFailure
 import org.schabi.newpipe.tournesol.ComparisonScores
 import org.schabi.newpipe.tournesol.compareKeyFor
+import org.schabi.newpipe.tournesol.ui.defaultExtraScores
 import org.schabi.newpipe.tournesol.ui.login.messageRes
+import org.schabi.newpipe.tournesol.ui.lollipop.ComparePickerProgress
 
 internal data class CompareMessage(@StringRes val res: Int) {
     fun resolve(context: Context): String = context.getString(res)
@@ -78,17 +80,6 @@ internal fun compareScreenStatus(
     state.suggestionsLoading || state.history == CompareHistoryState.Loading -> CompareScreenStatus.Loading
     selection != null -> CompareScreenStatus.NoPair(R.string.compare_service_not_supported)
     else -> CompareScreenStatus.NoPair(R.string.compare_no_pair)
-}
-
-@Stable
-internal class ComparePickerProgress {
-    var pairKey: Any? = null
-    val activeIndex = mutableIntStateOf(EXTRA_CRITERIA.size)
-    val touchedCriteria = mutableStateOf(setOf<String>())
-    val allExtrasDone = mutableStateOf(false)
-    val submittedCriteria = mutableStateOf(setOf<String>())
-    val submittedExtraScores = mutableStateOf(mapOf<String, Int>())
-    val mainUnsaved = mutableStateOf(false)
 }
 
 @Stable

@@ -1,9 +1,6 @@
 package org.schabi.newpipe.tournesol.ui.compare
 
-import androidx.compose.runtime.staticCompositionLocalOf
-import org.schabi.newpipe.R
 import org.schabi.newpipe.database.history.model.StreamHistoryEntry
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CompareComparisonVideo
 import org.schabi.newpipe.tournesol.ComparePairSelection
 import org.schabi.newpipe.tournesol.historyPair
@@ -22,8 +19,6 @@ internal fun computeCompareScale(maxWidthDp: Float): Float {
 }
 
 internal fun isCompareWideLayout(maxWidthDp: Float, windowHeightDp: Float): Boolean = maxWidthDp >= COMPARE_WIDE_MIN_WIDTH && maxWidthDp > windowHeightDp
-
-internal val LocalCompareScale = staticCompositionLocalOf { 1f }
 
 internal enum class OverlayTarget {
     LEFT,
@@ -133,20 +128,4 @@ private fun displayedVideo(
     val serviceId = suggestionServiceId(suggested) ?: return null
     val url = suggested.videoUrl ?: return null
     return serviceId to url
-}
-
-internal fun compactDescriptionRes(criterionId: String): Int {
-    return when (criterionId) {
-        COMPACT_MAIN_CRITERION_ID -> R.string.compare_criteria_desc_largely_recommended
-        "reliability" -> R.string.compare_criteria_desc_reliability
-        "pedagogy" -> R.string.compare_criteria_desc_pedagogy
-        "importance" -> R.string.compare_criteria_desc_importance
-        "layman_friendly" -> R.string.compare_criteria_desc_layman_friendly
-        "entertaining_relaxing" -> R.string.compare_criteria_desc_entertaining_relaxing
-        "engaging" -> R.string.compare_criteria_desc_engaging
-        "diversity_inclusion" -> R.string.compare_criteria_desc_diversity_inclusion
-        "better_habits" -> R.string.compare_criteria_desc_better_habits
-        "backfire_risk" -> R.string.compare_criteria_desc_backfire_risk
-        else -> R.string.compare_criteria_desc_largely_recommended
-    }
 }

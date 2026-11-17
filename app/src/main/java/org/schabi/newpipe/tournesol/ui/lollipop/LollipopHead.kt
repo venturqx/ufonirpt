@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.schabi.newpipe.R
 import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
-import org.schabi.newpipe.tournesol.ui.compare.CompareCriterion
-import org.schabi.newpipe.tournesol.ui.compare.EXTRA_CRITERIA
-import org.schabi.newpipe.tournesol.ui.compare.shadedAccent
+import org.schabi.newpipe.tournesol.ui.CompareCriterion
+import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.shadedAccent
 
 internal class LollipopDimension(
     val id: String,

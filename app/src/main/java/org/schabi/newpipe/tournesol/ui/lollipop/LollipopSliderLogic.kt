@@ -9,7 +9,7 @@ import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CriteriaScore
 import org.schabi.newpipe.tournesol.SCORE_MAX
 import org.schabi.newpipe.tournesol.SCORE_MIN
-import org.schabi.newpipe.tournesol.ui.compare.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 
 internal data class QualifierLine(
     val leftArrow: String,

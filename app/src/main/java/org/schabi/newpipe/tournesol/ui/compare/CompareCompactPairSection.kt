@@ -58,6 +58,8 @@ import coil3.imageLoader
 import coil3.request.ImageRequest
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.history.model.StreamHistoryEntry
+import org.schabi.newpipe.tournesol.ui.LocalCompareScale
+import org.schabi.newpipe.tournesol.ui.shadedAccent
 import org.schabi.newpipe.ui.components.items.Stream
 import org.schabi.newpipe.ui.components.items.stream.StreamThumbnail
 
@@ -457,40 +459,6 @@ private fun CompareNoteLabel(
                 modifier = Modifier.weight(1f, fill = false)
             )
             if (mirrored) icon()
-        }
-    }
-}
-
-@Composable
-internal fun CompareSideLabel(
-    title: String,
-    uploader: String,
-    textAlign: TextAlign,
-    fixedTitleLines: Int? = null
-) {
-    val titleColor = compareMetaTitleColor()
-    val uploaderColor = compareMetaUploaderColor()
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelMedium,
-            color = titleColor,
-            textAlign = textAlign,
-            modifier = Modifier.fillMaxWidth(),
-            minLines = fixedTitleLines ?: 1,
-            maxLines = fixedTitleLines ?: 3,
-            overflow = TextOverflow.Ellipsis
-        )
-        if (uploader.isNotBlank() || fixedTitleLines != null) {
-            Text(
-                text = uploader,
-                style = MaterialTheme.typography.labelSmall,
-                color = uploaderColor,
-                textAlign = textAlign,
-                modifier = Modifier.fillMaxWidth(),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }

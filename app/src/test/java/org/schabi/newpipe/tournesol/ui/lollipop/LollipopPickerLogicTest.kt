@@ -11,8 +11,8 @@ import org.schabi.newpipe.R
 import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.SCORE_MAX
 import org.schabi.newpipe.tournesol.SCORE_MIN
-import org.schabi.newpipe.tournesol.ui.compare.CompareCriterion
-import org.schabi.newpipe.tournesol.ui.compare.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.CompareCriterion
+import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 
 class LollipopPickerLogicTest {
     private val delta = 1e-4f
