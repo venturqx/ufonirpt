@@ -6,6 +6,7 @@ import com.android.build.api.dsl.ApplicationExtension
 import com.mikepenz.aboutlibraries.plugin.DuplicateMode
 import dev.detekt.gradle.Detekt
 import java.util.regex.Pattern
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     alias(libs.plugins.android.application)
@@ -231,6 +232,12 @@ tasks.withType<Detekt>().configureEach {
         markdown.required = false
         sarif.required = true
     }
+}
+
+tasks.withType<Detekt>().matching { it.name == "detektDebug" }.configureEach {
+    val kotlinc = tasks.named<KotlinJvmCompile>("compileDebugKotlin")
+    val javac = tasks.named<JavaCompile>("compileDebugJavaWithJavac")
+    classpath.setFrom(kotlinc.map { it.libraries }, javac.flatMap { it.destinationDirectory })
 }
 
 
