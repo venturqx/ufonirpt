@@ -7,9 +7,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.schabi.newpipe.R
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.ComparisonScores
 import org.schabi.newpipe.tournesol.CriteriaScore
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.SessionExpiredException
 
 class CompareSubmitFlowTest {
@@ -43,7 +43,7 @@ class CompareSubmitFlowTest {
     private fun failNextSave() {
         rig.server.reply(SAVE, 401)
         selectSettledPair()
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
         rig.server.reply(SAVE, 201)
         rig.server.calls.clear()
@@ -54,7 +54,7 @@ class CompareSubmitFlowTest {
         rig.comparisonCount = 4
         selectSettledPair()
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
 
         assertTrue(state.submitInProgress)
         assertFalse(state.submitted)
@@ -79,7 +79,7 @@ class CompareSubmitFlowTest {
         rig.server.reply(SAVE, 400, "already compared")
         selectSettledPair()
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
 
         assertEquals(listOf(SAVE, PATCH_AB), rig.server.calls)
@@ -92,7 +92,7 @@ class CompareSubmitFlowTest {
     fun `a pair already submitted is patched directly`() {
         selectSubmittedPair()
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
 
         assertEquals(listOf(PATCH_AB), rig.server.calls)
@@ -114,9 +114,9 @@ class CompareSubmitFlowTest {
     @Test
     fun `a second rating while one is running is dropped`() {
         selectSettledPair()
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 50, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 50, onSuccess)
         rig.deliver()
 
         assertEquals(listOf(SAVE), rig.server.calls)
@@ -126,7 +126,7 @@ class CompareSubmitFlowTest {
 
     @Test
     fun `rating with no pair shows the history status`() {
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
 
         assertEquals(listOf(shortToast(message(R.string.compare_loading_history))), rig.toasts)
         assertFalse(state.submitInProgress)
@@ -137,7 +137,7 @@ class CompareSubmitFlowTest {
     fun `rating an unsupported pair says so`() {
         rig.selectPair(UNSUPPORTED_PAIR)
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
 
         assertEquals(listOf(shortToast(message(R.string.compare_service_not_supported))), rig.toasts)
         assertEquals(0, successes)
@@ -148,7 +148,7 @@ class CompareSubmitFlowTest {
         selectSettledPair()
         rig.token = null
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
 
         assertFalse(state.submitInProgress)
@@ -163,7 +163,7 @@ class CompareSubmitFlowTest {
         rig.server.reply(SAVE, 401)
         selectSettledPair()
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
 
         assertEquals(emptyList<String>(), rig.toasts)
@@ -175,7 +175,7 @@ class CompareSubmitFlowTest {
         selectSettledPair()
         rig.tokenFailure = SessionExpiredException()
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
 
         assertEquals(sessionExpiredDialog, rig.login)
@@ -221,7 +221,7 @@ class CompareSubmitFlowTest {
         selectSettledPair()
         state.score = 30
         rig.tokenFailure = SessionExpiredException()
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
 
         rig.signedOut()
@@ -258,7 +258,7 @@ class CompareSubmitFlowTest {
     fun `a rating rejected again reopens the dialog once`() {
         rig.server.reply(SAVE, 401)
         selectSettledPair()
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
         rig.server.calls.clear()
 
@@ -316,7 +316,7 @@ class CompareSubmitFlowTest {
         rig.server.reply(SAVE, 500)
         selectSettledPair()
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
 
         assertFalse(state.submitInProgress)
@@ -332,7 +332,7 @@ class CompareSubmitFlowTest {
         rig.server.failNetwork(SAVE, "Unable to resolve host")
         selectSettledPair()
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
 
         assertEquals(listOf(longToast(message(R.string.network_error))), rig.toasts)
@@ -342,7 +342,7 @@ class CompareSubmitFlowTest {
     @Test
     fun `a result for a pair no longer selected is stored but not shown as submitted`() {
         selectSettledPair()
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
 
         rig.selectPair(PAIR_CD)
         assertFalse(state.submitInProgress)
@@ -413,7 +413,7 @@ class CompareSubmitFlowTest {
     @Test
     fun `an extras batch while a rating is running is dropped`() {
         selectSettledPair()
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
 
         rig.submitExtras(listOf(CriteriaScore("pedagogy", 9)), onSuccess)
         rig.deliver()

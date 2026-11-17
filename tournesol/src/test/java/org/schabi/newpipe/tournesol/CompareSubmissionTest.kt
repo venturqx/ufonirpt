@@ -30,7 +30,7 @@ class CompareSubmissionTest {
     fun `scoresWithCriterion sets the main score and keeps the extras`() {
         val stored = ComparisonScores(mainScore = 1, extraScores = mapOf("reliability" to 2))
 
-        val updated = scoresWithCriterion(stored, COMPACT_MAIN_CRITERION_ID, 50)
+        val updated = scoresWithCriterion(stored, MAIN_CRITERION_ID, 50)
 
         assertEquals(
             ComparisonScores(mainScore = 50, extraScores = mapOf("reliability" to 2)),
@@ -66,7 +66,7 @@ class CompareSubmissionTest {
     fun `scoresWithCriterion starts empty when nothing is stored`() {
         assertEquals(
             ComparisonScores(mainScore = 7),
-            scoresWithCriterion(null, COMPACT_MAIN_CRITERION_ID, 7)
+            scoresWithCriterion(null, MAIN_CRITERION_ID, 7)
         )
         assertEquals(
             ComparisonScores(extraScores = mapOf("pedagogy" to 7)),

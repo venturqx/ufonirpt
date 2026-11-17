@@ -6,9 +6,9 @@ import org.schabi.newpipe.tournesol.CompareComparisonVideo
 import org.schabi.newpipe.tournesol.ComparePairSelection
 import org.schabi.newpipe.tournesol.suggestionServiceId
 
-internal const val COMPACT_OVERLAY_GRID_COLUMNS = 1
+internal const val OVERLAY_GRID_COLUMNS = 1
 
-internal class CompareCompactSide(
+internal class CompareSide(
     val target: OverlayTarget,
     val entries: List<StreamHistoryEntry>,
     val selected: StreamHistoryEntry?,
@@ -42,29 +42,29 @@ internal class CompareCompactSide(
         }
 }
 
-internal class CompareCompactPair(
-    val left: CompareCompactSide,
-    val right: CompareCompactSide,
+internal class ComparePair(
+    val left: CompareSide,
+    val right: CompareSide,
     val selection: ComparePairSelection?
 ) {
-    fun side(target: OverlayTarget): CompareCompactSide = when (target) {
+    fun side(target: OverlayTarget): CompareSide = when (target) {
         OverlayTarget.LEFT -> left
         OverlayTarget.RIGHT -> right
     }
 
-    fun other(target: OverlayTarget): CompareCompactSide = when (target) {
+    fun other(target: OverlayTarget): CompareSide = when (target) {
         OverlayTarget.LEFT -> right
         OverlayTarget.RIGHT -> left
     }
 }
 
-internal data class CompactHistoryIndices(
+internal data class HistoryIndices(
     val left: Int,
     val right: Int,
     val initialPairSeeded: Boolean
 )
 
-internal fun compactLeftEntries(
+internal fun leftEntriesWithCurrent(
     historyEntries: List<StreamHistoryEntry>,
     current: StreamHistoryEntry?
 ): List<StreamHistoryEntry> = if (current == null) {
@@ -73,7 +73,7 @@ internal fun compactLeftEntries(
     listOf(current) + historyEntries
 }
 
-internal fun isCompactSideCurrent(
+internal fun isSideCurrent(
     hasSuggested: Boolean,
     selected: StreamHistoryEntry?,
     currentEntry: StreamHistoryEntry?
@@ -82,7 +82,7 @@ internal fun isCompactSideCurrent(
     selected.streamEntity.serviceId == currentEntry.streamEntity.serviceId &&
     selected.streamEntity.url == currentEntry.streamEntity.url
 
-internal fun compareCompactPair(
+internal fun buildComparePair(
     leftEntries: List<StreamHistoryEntry>,
     rightEntries: List<StreamHistoryEntry>,
     leftHistoryIndex: Int,
@@ -90,7 +90,7 @@ internal fun compareCompactPair(
     suggestedLeft: CompareComparisonVideo?,
     suggestedRight: CompareComparisonVideo?,
     currentEntry: StreamHistoryEntry?
-): CompareCompactPair {
+): ComparePair {
     val selectedHistoryEntryLeft = leftEntries.getOrNull(leftHistoryIndex)
         ?: leftEntries.firstOrNull()
     val selectedHistoryEntryRight = rightEntries.getOrNull(rightHistoryIndex)
@@ -101,8 +101,8 @@ internal fun compareCompactPair(
     val rightAvoid = selectedHistoryEntryLeft.takeIf { !hasSuggestedLeft }
     val leftStepAvoid = suggestedRight?.let { leftEntries.getOrNull(historyIndexOf(leftEntries, it)) } ?: leftAvoid
     val rightStepAvoid = suggestedLeft?.let { rightEntries.getOrNull(historyIndexOf(rightEntries, it)) } ?: rightAvoid
-    return CompareCompactPair(
-        left = CompareCompactSide(
+    return ComparePair(
+        left = CompareSide(
             target = OverlayTarget.LEFT,
             entries = leftEntries,
             selected = selectedHistoryEntryLeft,
@@ -111,9 +111,9 @@ internal fun compareCompactPair(
             stepAvoid = leftStepAvoid,
             stepUp = stepUpIndex(leftEntries, leftHistoryIndex, suggestedLeft, leftStepAvoid),
             stepDown = stepDownIndex(leftEntries, leftHistoryIndex, suggestedLeft, leftStepAvoid),
-            isCurrent = isCompactSideCurrent(hasSuggestedLeft, selectedHistoryEntryLeft, currentEntry)
+            isCurrent = isSideCurrent(hasSuggestedLeft, selectedHistoryEntryLeft, currentEntry)
         ),
-        right = CompareCompactSide(
+        right = CompareSide(
             target = OverlayTarget.RIGHT,
             entries = rightEntries,
             selected = selectedHistoryEntryRight,
@@ -122,7 +122,7 @@ internal fun compareCompactPair(
             stepAvoid = rightStepAvoid,
             stepUp = stepUpIndex(rightEntries, rightHistoryIndex, suggestedRight, rightStepAvoid),
             stepDown = stepDownIndex(rightEntries, rightHistoryIndex, suggestedRight, rightStepAvoid),
-            isCurrent = isCompactSideCurrent(hasSuggestedRight, selectedHistoryEntryRight, currentEntry)
+            isCurrent = isSideCurrent(hasSuggestedRight, selectedHistoryEntryRight, currentEntry)
         ),
         selection = comparePairSelection(
             suggestedLeft,
@@ -133,7 +133,7 @@ internal fun compareCompactPair(
     )
 }
 
-internal fun compactOverlayEntries(
+internal fun overlayEntriesFor(
     target: OverlayTarget,
     leftEntries: List<StreamHistoryEntry>,
     rightEntries: List<StreamHistoryEntry>,
@@ -145,7 +145,7 @@ internal fun compactOverlayEntries(
     leftEntries
 }
 
-internal class CompareCompactOverlayChoices(
+internal class CompareOverlayChoices(
     val entries: List<StreamHistoryEntry>,
     val avoid: StreamHistoryEntry?,
     val against: StreamHistoryEntry?
@@ -154,9 +154,9 @@ internal class CompareCompactOverlayChoices(
 internal fun settledHistoryIndices(
     leftEntries: List<StreamHistoryEntry>,
     rightEntries: List<StreamHistoryEntry>,
-    indices: CompactHistoryIndices,
+    indices: HistoryIndices,
     seedAllowed: Boolean
-): CompactHistoryIndices {
+): HistoryIndices {
     var leftHistoryIndex = indices.left
     var rightHistoryIndex = indices.right
     var initialPairSeeded = indices.initialPairSeeded
@@ -186,10 +186,10 @@ internal fun settledHistoryIndices(
             initialPairSeeded = true
         }
     }
-    return CompactHistoryIndices(leftHistoryIndex, rightHistoryIndex, initialPairSeeded)
+    return HistoryIndices(leftHistoryIndex, rightHistoryIndex, initialPairSeeded)
 }
 
-internal fun separatedRightIndex(pair: CompareCompactPair, rightHistoryIndex: Int): Int? = if (!pair.left.hasSuggested && !pair.right.hasSuggested &&
+internal fun separatedRightIndex(pair: ComparePair, rightHistoryIndex: Int): Int? = if (!pair.left.hasSuggested && !pair.right.hasSuggested &&
     isSameVideo(pair.left.selected, pair.right.selected)
 ) {
     distinctHistoryIndex(pair.right.entries, rightHistoryIndex, pair.left.selected)
@@ -217,8 +217,8 @@ internal fun randomHistoryPool(
     }
 }
 
-internal fun openCompactSideVideo(
-    side: CompareCompactSide,
+internal fun openSideVideo(
+    side: CompareSide,
     onNavigateToVideo: ((Int, String, String) -> Unit)?
 ) {
     val suggested = side.suggested
@@ -239,7 +239,7 @@ internal fun openCompactSideVideo(
     }
 }
 
-internal class CompareCompactOverlayGridMetrics(
+internal class CompareOverlayGridMetrics(
     val cardHeightPx: Int,
     val rowSpacingPx: Int,
     val columnSpacingPx: Int
@@ -281,21 +281,21 @@ internal class CompareCompactOverlayGridMetrics(
             return null
         }
         val cardWidthPx = (
-            gridWidthPx - columnSpacingPx * (COMPACT_OVERLAY_GRID_COLUMNS - 1)
-            ) / COMPACT_OVERLAY_GRID_COLUMNS
+            gridWidthPx - columnSpacingPx * (OVERLAY_GRID_COLUMNS - 1)
+            ) / OVERLAY_GRID_COLUMNS
         if (cardWidthPx <= 0f) {
             return null
         }
         val colStridePx = cardWidthPx + columnSpacingPx
         val col = (x / colStridePx).toInt()
-        if (col < 0 || col >= COMPACT_OVERLAY_GRID_COLUMNS) {
+        if (col < 0 || col >= OVERLAY_GRID_COLUMNS) {
             return null
         }
         val xInCol = x - col * colStridePx
         if (xInCol > cardWidthPx) {
             return null
         }
-        val offsetInPage = row * COMPACT_OVERLAY_GRID_COLUMNS + col
+        val offsetInPage = row * OVERLAY_GRID_COLUMNS + col
         return offsetInPage.takeUnless { it < 0 || it >= pageEntryCount }
     }
 }
@@ -308,7 +308,7 @@ internal fun isInsideOverlayGrid(x: Float, y: Float, gridWidthPx: Float, gridHei
 internal fun overlayCandidatePair(
     target: OverlayTarget,
     entry: StreamHistoryEntry,
-    pair: CompareCompactPair
+    pair: ComparePair
 ): ComparePairSelection? = when (target) {
     OverlayTarget.LEFT -> comparePairSelection(
         null,
@@ -345,14 +345,14 @@ internal fun overlayPositionOf(visibleIndices: List<Int>, index: Int): Int = vis
     .let { if (it < 0) visibleIndices.lastIndex else it }
     .coerceAtLeast(0)
 
-internal class CompareCompactOverlayPage(
+internal class CompareOverlayPage(
     val overlayEntries: List<StreamHistoryEntry>,
     val visibleIndices: List<Int>,
     visibleRowsPerPage: Int,
     historyOverlayIndex: Int,
     overlayDragPreviewIndex: Int?
 ) {
-    val visiblePageSize = COMPACT_OVERLAY_GRID_COLUMNS * visibleRowsPerPage
+    val visiblePageSize = OVERLAY_GRID_COLUMNS * visibleRowsPerPage
     val pageCount = ((visibleIndices.size + visiblePageSize - 1) / visiblePageSize)
         .coerceAtLeast(1)
     val currentPage = (overlayPositionOf(visibleIndices, historyOverlayIndex) / visiblePageSize)
@@ -364,7 +364,7 @@ internal class CompareCompactOverlayPage(
         .coerceIn(pageStart, (pageEnd - 1).coerceAtLeast(pageStart))
     val selectedOffsetInPage = (selectedPosition - pageStart)
         .coerceIn(0, (pageEntries.size - 1).coerceAtLeast(0))
-    val pageRows = ((pageEntries.size + COMPACT_OVERLAY_GRID_COLUMNS - 1) / COMPACT_OVERLAY_GRID_COLUMNS)
+    val pageRows = ((pageEntries.size + OVERLAY_GRID_COLUMNS - 1) / OVERLAY_GRID_COLUMNS)
         .coerceAtLeast(1)
 
     fun absoluteIndex(offsetInPage: Int): Int = visibleIndices[pageStart + offsetInPage]

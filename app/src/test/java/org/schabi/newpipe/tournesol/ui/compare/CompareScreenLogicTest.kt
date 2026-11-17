@@ -13,7 +13,7 @@ import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.tournesol.CompareComparisonVideo
 import org.schabi.newpipe.tournesol.ComparePairSelection
 
-class CompareCompactLogicTest {
+class CompareScreenLogicTest {
     private val day = OffsetDateTime.parse("2026-01-01T00:00:00Z")
 
     private fun entry(
@@ -59,27 +59,27 @@ class CompareCompactLogicTest {
         suggestedLeft: CompareComparisonVideo? = null,
         suggestedRight: CompareComparisonVideo? = null,
         current: StreamHistoryEntry? = null
-    ) = compareCompactPair(left, right, leftIndex, rightIndex, suggestedLeft, suggestedRight, current)
+    ) = buildComparePair(left, right, leftIndex, rightIndex, suggestedLeft, suggestedRight, current)
 
     @Test
     fun `left entries are the history itself without a current video`() {
-        assertSame(entries, compactLeftEntries(entries, null))
+        assertSame(entries, leftEntriesWithCurrent(entries, null))
     }
 
     @Test
     fun `left entries start with the current video`() {
         val current = entry("now", -5)
-        assertEquals(listOf(current, a, b, c, d), compactLeftEntries(entries, current))
+        assertEquals(listOf(current, a, b, c, d), leftEntriesWithCurrent(entries, current))
     }
 
     @Test
     fun `a side is current when its history entry is the current video and no suggestion covers it`() {
         val current = entry("a", -9)
-        assertTrue(isCompactSideCurrent(false, a, current))
-        assertFalse(isCompactSideCurrent(true, a, current))
-        assertFalse(isCompactSideCurrent(false, b, current))
-        assertFalse(isCompactSideCurrent(false, null, current))
-        assertFalse(isCompactSideCurrent(false, a, null))
+        assertTrue(isSideCurrent(false, a, current))
+        assertFalse(isSideCurrent(true, a, current))
+        assertFalse(isSideCurrent(false, b, current))
+        assertFalse(isSideCurrent(false, null, current))
+        assertFalse(isSideCurrent(false, a, null))
     }
 
     @Test
@@ -165,7 +165,7 @@ class CompareCompactLogicTest {
     @Test
     fun `the current video marks its side as playing unless a suggestion replaces it`() {
         val current = entry("now", -5)
-        val left = compactLeftEntries(entries, current)
+        val left = leftEntriesWithCurrent(entries, current)
         val playing = pair(left = left, leftIndex = 0, rightIndex = 0, current = current)
         assertTrue(playing.left.isCurrent)
         assertFalse(playing.right.isCurrent)
@@ -176,57 +176,57 @@ class CompareCompactLogicTest {
     @Test
     fun `overlay lists the side being picked`() {
         val current = entry("now", -5)
-        val left = compactLeftEntries(entries, current)
-        assertSame(left, compactOverlayEntries(OverlayTarget.LEFT, left, entries, current, current))
+        val left = leftEntriesWithCurrent(entries, current)
+        assertSame(left, overlayEntriesFor(OverlayTarget.LEFT, left, entries, current, current))
         assertEquals(
             entries + current,
-            compactOverlayEntries(OverlayTarget.RIGHT, left, entries, current, current)
+            overlayEntriesFor(OverlayTarget.RIGHT, left, entries, current, current)
         )
-        assertEquals(entries, compactOverlayEntries(OverlayTarget.RIGHT, left, entries, a, current))
-        assertEquals(entries, compactOverlayEntries(OverlayTarget.RIGHT, left, entries, null, null))
+        assertEquals(entries, overlayEntriesFor(OverlayTarget.RIGHT, left, entries, a, current))
+        assertEquals(entries, overlayEntriesFor(OverlayTarget.RIGHT, left, entries, null, null))
     }
 
     @Test
     fun `settling empty history resets the indices and the seed`() {
         assertEquals(
-            CompactHistoryIndices(0, 0, false),
-            settledHistoryIndices(emptyList(), emptyList(), CompactHistoryIndices(3, 2, true), true)
+            HistoryIndices(0, 0, false),
+            settledHistoryIndices(emptyList(), emptyList(), HistoryIndices(3, 2, true), true)
         )
     }
 
     @Test
     fun `settling clamps indices to the lists`() {
         assertEquals(
-            CompactHistoryIndices(3, 0, true),
-            settledHistoryIndices(entries, listOf(a), CompactHistoryIndices(7, 5, true), true)
+            HistoryIndices(3, 0, true),
+            settledHistoryIndices(entries, listOf(a), HistoryIndices(7, 5, true), true)
         )
         assertEquals(
-            CompactHistoryIndices(0, 1, true),
-            settledHistoryIndices(emptyList(), entries, CompactHistoryIndices(2, 1, true), true)
+            HistoryIndices(0, 1, true),
+            settledHistoryIndices(emptyList(), entries, HistoryIndices(2, 1, true), true)
         )
     }
 
     @Test
     fun `settling seeds the right side with the second video once`() {
         assertEquals(
-            CompactHistoryIndices(0, 1, true),
-            settledHistoryIndices(entries, entries, CompactHistoryIndices(0, 0, false), true)
+            HistoryIndices(0, 1, true),
+            settledHistoryIndices(entries, entries, HistoryIndices(0, 0, false), true)
         )
         assertEquals(
-            CompactHistoryIndices(0, 0, true),
-            settledHistoryIndices(entries, entries, CompactHistoryIndices(0, 0, true), true)
+            HistoryIndices(0, 0, true),
+            settledHistoryIndices(entries, entries, HistoryIndices(0, 0, true), true)
         )
     }
 
     @Test
     fun `settling does not seed when disallowed, moved, or short of videos`() {
-        val unseeded = CompactHistoryIndices(0, 0, false)
+        val unseeded = HistoryIndices(0, 0, false)
         assertEquals(unseeded, settledHistoryIndices(entries, entries, unseeded, false))
         assertEquals(unseeded, settledHistoryIndices(entries, listOf(a), unseeded, true))
         assertEquals(unseeded, settledHistoryIndices(emptyList(), entries, unseeded, true))
         assertEquals(
-            CompactHistoryIndices(1, 0, false),
-            settledHistoryIndices(entries, entries, CompactHistoryIndices(1, 0, false), true)
+            HistoryIndices(1, 0, false),
+            settledHistoryIndices(entries, entries, HistoryIndices(1, 0, false), true)
         )
     }
 
@@ -261,8 +261,8 @@ class CompareCompactLogicTest {
     fun `long press opens the suggestion or the history entry`() {
         val opened = mutableListOf<Triple<Int, String, String>>()
         val open: (Int, String, String) -> Unit = { serviceId, url, title -> opened += Triple(serviceId, url, title) }
-        openCompactSideVideo(pair(suggestedLeft = suggestion("x")).left, open)
-        openCompactSideVideo(pair().right, open)
+        openSideVideo(pair(suggestedLeft = suggestion("x")).left, open)
+        openSideVideo(pair().right, open)
         assertEquals(
             listOf(
                 Triple(0, "https://www.youtube.com/watch?v=x", "suggested x"),
@@ -276,19 +276,19 @@ class CompareCompactLogicTest {
     fun `long press does nothing without a url, a service, an entry or a handler`() {
         val opened = mutableListOf<String>()
         val open: (Int, String, String) -> Unit = { _, url, _ -> opened += url }
-        openCompactSideVideo(pair(suggestedLeft = suggestion("x", url = false)).left, open)
-        openCompactSideVideo(
+        openSideVideo(pair(suggestedLeft = suggestion("x", url = false)).left, open)
+        openSideVideo(
             pair(suggestedLeft = CompareComparisonVideo("opaque", "t", "u", null, "https://example.com/v")).left,
             open
         )
-        openCompactSideVideo(pair(left = emptyList()).left, open)
-        openCompactSideVideo(pair().left, null)
+        openSideVideo(pair(left = emptyList()).left, open)
+        openSideVideo(pair().left, null)
         assertEquals(emptyList<String>(), opened)
     }
 
     @Test
     fun `rows per page come from the stored value until the grid is measured`() {
-        val metrics = CompareCompactOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 0, columnSpacingPx = 10)
+        val metrics = CompareOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 0, columnSpacingPx = 10)
         assertEquals(4, metrics.visibleRowsPerPage(null, 4))
         assertEquals(1, metrics.visibleRowsPerPage(null, 0))
         assertEquals(16, metrics.visibleRowsPerPage(null, 40))
@@ -296,19 +296,19 @@ class CompareCompactLogicTest {
 
     @Test
     fun `rows per page fill the measured grid height`() {
-        val metrics = CompareCompactOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 0, columnSpacingPx = 10)
+        val metrics = CompareOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 0, columnSpacingPx = 10)
         assertEquals(7, metrics.visibleRowsPerPage(799.4f, 4))
         assertEquals(8, metrics.visibleRowsPerPage(799.6f, 4))
         assertEquals(1, metrics.visibleRowsPerPage(20f, 4))
         assertEquals(1, metrics.visibleRowsPerPage(-50f, 4))
         assertEquals(16, metrics.visibleRowsPerPage(5000f, 4))
-        val spaced = CompareCompactOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 20, columnSpacingPx = 10)
+        val spaced = CompareOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 20, columnSpacingPx = 10)
         assertEquals(3, spaced.visibleRowsPerPage(340f, 4))
     }
 
     @Test
     fun `hit test maps a point to the row under it`() {
-        val metrics = CompareCompactOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 0, columnSpacingPx = 10)
+        val metrics = CompareOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 0, columnSpacingPx = 10)
         assertEquals(0, metrics.hitOffsetInPage(5f, 0f, 300f, 400f, 4))
         assertEquals(2, metrics.hitOffsetInPage(299f, 250f, 300f, 400f, 4))
         assertEquals(3, metrics.hitOffsetInPage(300f, 399f, 300f, 400f, 4))
@@ -316,7 +316,7 @@ class CompareCompactLogicTest {
 
     @Test
     fun `hit test misses outside the grid, past the last entry and between rows`() {
-        val metrics = CompareCompactOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 0, columnSpacingPx = 10)
+        val metrics = CompareOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 0, columnSpacingPx = 10)
         assertNull(metrics.hitOffsetInPage(-1f, 50f, 300f, 400f, 4))
         assertNull(metrics.hitOffsetInPage(50f, -1f, 300f, 400f, 4))
         assertNull(metrics.hitOffsetInPage(301f, 50f, 300f, 400f, 4))
@@ -325,7 +325,7 @@ class CompareCompactLogicTest {
         assertNull(metrics.hitOffsetInPage(50f, 50f, 300f, 0f, 4))
         assertNull(metrics.hitOffsetInPage(50f, 250f, 300f, 400f, 2))
         assertNull(metrics.hitOffsetInPage(50f, 400f, 300f, 400f, 4))
-        val spaced = CompareCompactOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 20, columnSpacingPx = 10)
+        val spaced = CompareOverlayGridMetrics(cardHeightPx = 100, rowSpacingPx = 20, columnSpacingPx = 10)
         assertNull(spaced.hitOffsetInPage(50f, 110f, 300f, 400f, 4))
         assertEquals(1, spaced.hitOffsetInPage(50f, 120f, 300f, 400f, 4))
     }
@@ -399,7 +399,7 @@ class CompareCompactLogicTest {
 
     private val ten = List(10) { entry("v$it", it + 1L, thumbnail = "thumb$it") }
 
-    private fun page(index: Int, drag: Int? = null, rows: Int = 4, visible: List<Int> = ten.indices.toList()) = CompareCompactOverlayPage(ten, visible, rows, index, drag)
+    private fun page(index: Int, drag: Int? = null, rows: Int = 4, visible: List<Int> = ten.indices.toList()) = CompareOverlayPage(ten, visible, rows, index, drag)
 
     @Test
     fun `page shows the slice holding the selected index`() {
@@ -470,7 +470,7 @@ class CompareCompactLogicTest {
         val mixed = listOf(entry("p", 1, thumbnail = "same"), entry("q", 2, thumbnail = " "), entry("r", 3), entry("s", 4, thumbnail = "same"))
         assertEquals(
             listOf("same"),
-            CompareCompactOverlayPage(mixed, mixed.indices.toList(), 4, 0, null).prefetchUrls().toList()
+            CompareOverlayPage(mixed, mixed.indices.toList(), 4, 0, null).prefetchUrls().toList()
         )
     }
 }

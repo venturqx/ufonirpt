@@ -539,7 +539,7 @@
     <string name="compare_score_confirm">confirm score</string>
     <string name="compare_failed">Compare failed</string>
     <string name="compare_criteria_largely_recommended">Largely recommended</string>
-    <string name="compare_compact_initial_prompt">Please start rating by sliding up and down the %1$s icon.</string>
+    <string name="compare_initial_prompt">Please start rating by sliding up and down the %1$s icon.</string>
     <string name="compare_criteria_desc_largely_recommended">Overall, should be recommended widely to a broad audience.</string>
     <string name="compare_criteria_desc_reliability">Information is trustworthy, well-supported, nuanced, and not misleading.</string>
     <string name="compare_criteria_desc_pedagogy">Guides understanding step-by-step with clear, helpful explanations.</string>

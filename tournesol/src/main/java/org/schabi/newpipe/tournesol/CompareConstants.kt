@@ -3,7 +3,7 @@ package org.schabi.newpipe.tournesol
 const val SCORE_MIN = -100
 const val SCORE_MAX = 100
 const val REGISTER_URL = "https://tournesol.app/signup"
-const val COMPACT_MAIN_CRITERION_ID = "largely_recommended"
+const val MAIN_CRITERION_ID = "largely_recommended"
 
 data class CriteriaScore(
     val criteria: String,

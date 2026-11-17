@@ -31,10 +31,10 @@ internal val OVERLAY_COLUMN_SPACING = 6.dp
 internal val OVERLAY_CARD_HEIGHT = 62.dp
 
 private fun Modifier.overlayGridGestures(
-    overlay: CompareCompactOverlayState,
-    choices: CompareCompactOverlayChoices,
-    page: CompareCompactOverlayPage,
-    metrics: CompareCompactOverlayGridMetrics,
+    overlay: CompareOverlayState,
+    choices: CompareOverlayChoices,
+    page: CompareOverlayPage,
+    metrics: CompareOverlayGridMetrics,
     onPick: (Int) -> Unit
 ): Modifier {
     val hitTestOverlayIndex: (Offset) -> Int? = { localPosition ->
@@ -55,7 +55,7 @@ private fun Modifier.overlayGridGestures(
         page.pageEnd,
         page.pageEntries.size,
         overlay.gridSize,
-        COMPACT_OVERLAY_GRID_COLUMNS,
+        OVERLAY_GRID_COLUMNS,
         metrics.cardHeightPx,
         metrics.rowSpacingPx,
         metrics.columnSpacingPx,
@@ -104,12 +104,12 @@ private fun Modifier.overlayGridGestures(
 }
 
 @Composable
-internal fun CompareCompactOverlayGrid(
+internal fun CompareOverlayGrid(
     state: CompareUiState,
-    overlay: CompareCompactOverlayState,
-    choices: CompareCompactOverlayChoices,
-    page: CompareCompactOverlayPage,
-    metrics: CompareCompactOverlayGridMetrics,
+    overlay: CompareOverlayState,
+    choices: CompareOverlayChoices,
+    page: CompareOverlayPage,
+    metrics: CompareOverlayGridMetrics,
     isEntryCompared: (StreamHistoryEntry) -> Boolean,
     comparisonCountOf: (StreamHistoryEntry) -> Int,
     onPick: (Int) -> Unit,
@@ -118,11 +118,11 @@ internal fun CompareCompactOverlayGrid(
     onNavigateToVideo: ((Int, String, String) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    val accentColor = compactAccent(overlay.target)
+    val accentColor = sideAccent(overlay.target)
     val againstColor = if (overlay.target == OverlayTarget.RIGHT) {
-        compactAccent(OverlayTarget.LEFT)
+        sideAccent(OverlayTarget.LEFT)
     } else {
-        compactAccent(OverlayTarget.RIGHT)
+        sideAccent(OverlayTarget.RIGHT)
     }
     val pageEntries = page.pageEntries
     Column(
@@ -153,8 +153,8 @@ internal fun CompareCompactOverlayGrid(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(OVERLAY_COLUMN_SPACING)
             ) {
-                for (column in 0 until COMPACT_OVERLAY_GRID_COLUMNS) {
-                    val offsetInPage = row * COMPACT_OVERLAY_GRID_COLUMNS + column
+                for (column in 0 until OVERLAY_GRID_COLUMNS) {
+                    val offsetInPage = row * OVERLAY_GRID_COLUMNS + column
                     if (offsetInPage < pageEntries.size) {
                         val absoluteIndex = page.absoluteIndex(offsetInPage)
                         val overlayEntry = pageEntries[offsetInPage]

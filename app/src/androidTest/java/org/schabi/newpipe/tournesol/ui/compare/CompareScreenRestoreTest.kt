@@ -20,7 +20,7 @@ import org.schabi.newpipe.tournesol.ComparePairSelection
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 
 @RunWith(AndroidJUnit4::class)
-class CompareCompactScreenRestoreTest {
+class CompareScreenRestoreTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
@@ -57,7 +57,7 @@ class CompareCompactScreenRestoreTest {
 
     @Composable
     private fun Screen() {
-        CompareCompactScreen(state = state, actions = actions)
+        CompareScreen(state = state, actions = actions)
     }
 
     private fun showHistory(value: CompareHistoryState) {

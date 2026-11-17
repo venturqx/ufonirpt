@@ -46,12 +46,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.schabi.newpipe.R
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CriteriaScore
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.ui.CompareCriterion
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 import org.schabi.newpipe.tournesol.ui.LocalCompareScale
-import org.schabi.newpipe.tournesol.ui.compactDescriptionRes
+import org.schabi.newpipe.tournesol.ui.criterionDescriptionRes
 
 @Composable
 internal fun LollipopPicker(
@@ -68,7 +68,7 @@ internal fun LollipopPicker(
     val hostView = LocalView.current
     val dimensions = remember {
         EXTRA_CRITERIA + CompareCriterion(
-            id = COMPACT_MAIN_CRITERION_ID,
+            id = MAIN_CRITERION_ID,
             labelRes = R.string.compare_criteria_largely_recommended,
             iconRes = R.drawable.logo_small
         )
@@ -293,13 +293,13 @@ internal fun LollipopDescriptionRow(
 ) {
     val dimensions = remember {
         EXTRA_CRITERIA + CompareCriterion(
-            id = COMPACT_MAIN_CRITERION_ID,
+            id = MAIN_CRITERION_ID,
             labelRes = R.string.compare_criteria_largely_recommended,
             iconRes = R.drawable.logo_small
         )
     }
     if (activeIndex !in dimensions.indices) {
-        CompactInitialPromptHeader(
+        InitialPromptHeader(
             modifier = modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         )
         return
@@ -326,7 +326,7 @@ internal fun LollipopDescriptionRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = stringResource(compactDescriptionRes(criterion.id)),
+                text = stringResource(criterionDescriptionRes(criterion.id)),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 3,
@@ -337,11 +337,11 @@ internal fun LollipopDescriptionRow(
 }
 
 @Composable
-internal fun CompactInitialPromptHeader(
+internal fun InitialPromptHeader(
     modifier: Modifier = Modifier
 ) {
     val scale = LocalCompareScale.current
-    val template = stringResource(R.string.compare_compact_initial_prompt)
+    val template = stringResource(R.string.compare_initial_prompt)
     val parts = template.split("%1\$s", limit = 2)
     val prefix = parts.getOrNull(0).orEmpty()
     val suffix = parts.getOrNull(1).orEmpty()

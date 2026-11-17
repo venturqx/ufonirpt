@@ -15,7 +15,7 @@ fun scoresWithCriterion(
     value: Int
 ): ComparisonScores {
     val base = stored ?: ComparisonScores()
-    return if (criterionId == COMPACT_MAIN_CRITERION_ID) {
+    return if (criterionId == MAIN_CRITERION_ID) {
         base.copy(mainScore = value)
     } else {
         base.copy(extraScores = base.extraScores + (criterionId to value))

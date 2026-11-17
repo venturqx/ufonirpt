@@ -8,8 +8,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.schabi.newpipe.R
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CriteriaScore
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 
 class LollipopSliderLogicTest {
@@ -30,7 +30,7 @@ class LollipopSliderLogicTest {
             70 to ("" to ">>"),
             100 to ("" to ">>")
         )
-        for (id in extraIds + COMPACT_MAIN_CRITERION_ID) {
+        for (id in extraIds + MAIN_CRITERION_ID) {
             expected.forEach { (score, arrows) ->
                 val line = buildQualifierLine(id, score)
                 assertEquals("$id at $score", arrows.first, line.leftArrow)
@@ -143,8 +143,8 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `negative or main index selects the main criterion`() {
-        assertEquals(COMPACT_MAIN_CRITERION_ID, criterionIdAt(-1))
-        assertEquals(COMPACT_MAIN_CRITERION_ID, criterionIdAt(EXTRA_CRITERIA.size))
+        assertEquals(MAIN_CRITERION_ID, criterionIdAt(-1))
+        assertEquals(MAIN_CRITERION_ID, criterionIdAt(EXTRA_CRITERIA.size))
     }
 
     @Test
@@ -161,7 +161,7 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `touched extra count ignores slider position and the main criterion`() {
-        assertEquals(2, touchedExtraCount(setOf(extraIds[7], COMPACT_MAIN_CRITERION_ID, extraIds[0])))
+        assertEquals(2, touchedExtraCount(setOf(extraIds[7], MAIN_CRITERION_ID, extraIds[0])))
     }
 
     @Test
@@ -171,7 +171,7 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `main criterion reads the main score`() {
-        assertEquals(42, criterionScore(COMPACT_MAIN_CRITERION_ID, 42, mapOf("reliability" to 7)))
+        assertEquals(42, criterionScore(MAIN_CRITERION_ID, 42, mapOf("reliability" to 7)))
     }
 
     @Test
@@ -185,7 +185,7 @@ class LollipopSliderLogicTest {
         assertEquals(0, firstUntouchedExtraIndex(emptySet()))
         assertEquals(1, firstUntouchedExtraIndex(setOf(extraIds[0])))
         assertEquals(0, firstUntouchedExtraIndex(setOf(extraIds[1])))
-        assertEquals(0, firstUntouchedExtraIndex(setOf(COMPACT_MAIN_CRITERION_ID)))
+        assertEquals(0, firstUntouchedExtraIndex(setOf(MAIN_CRITERION_ID)))
     }
 
     @Test
@@ -195,7 +195,7 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `touched extras keep criteria order and ignore the main criterion`() {
-        val touched = setOf(extraIds[2], COMPACT_MAIN_CRITERION_ID, extraIds[0])
+        val touched = setOf(extraIds[2], MAIN_CRITERION_ID, extraIds[0])
         val scores = mapOf(extraIds[0] to 5, extraIds[1] to 9, extraIds[2] to -3)
         assertEquals(
             listOf(CriteriaScore(extraIds[0], 5), CriteriaScore(extraIds[2], -3)),
@@ -306,7 +306,7 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `release in the cancel zone restores the score without advancing`() {
-        val harness = DragHarness(COMPACT_MAIN_CRITERION_ID)
+        val harness = DragHarness(MAIN_CRITERION_ID)
         val newTouched = harness.controller.start(40)
         harness.controller.move(55, inCancelZone = true)
 
@@ -324,7 +324,7 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `release of the main criterion submits it and moves to the first extra once saved`() {
-        val harness = DragHarness(COMPACT_MAIN_CRITERION_ID)
+        val harness = DragHarness(MAIN_CRITERION_ID)
         val newTouched = harness.controller.start(40)
 
         harness.controller.release(scoreBeforeDrag = 3, finalScore = 40, newTouched = newTouched)
@@ -332,14 +332,14 @@ class LollipopSliderLogicTest {
 
         assertFalse(harness.isDragging.value)
         assertNull(harness.dragScore.value)
-        assertEquals(listOf(COMPACT_MAIN_CRITERION_ID to 40), harness.submitted)
+        assertEquals(listOf(MAIN_CRITERION_ID to 40), harness.submitted)
         assertEquals(0, harness.activeIndex.intValue)
         assertFalse(harness.allDone.value)
     }
 
     @Test
     fun `an unsaved main criterion stays on the slider`() {
-        val harness = DragHarness(COMPACT_MAIN_CRITERION_ID)
+        val harness = DragHarness(MAIN_CRITERION_ID)
         harness.touched.value = extraIds.toSet()
         val newTouched = harness.controller.start(40)
 
@@ -352,7 +352,7 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `a save after leaving the main criterion does not move the slider`() {
-        val harness = DragHarness(COMPACT_MAIN_CRITERION_ID)
+        val harness = DragHarness(MAIN_CRITERION_ID)
         harness.touched.value = extraIds.toSet()
         val newTouched = harness.controller.start(40)
         harness.controller.release(scoreBeforeDrag = 3, finalScore = 40, newTouched = newTouched)
@@ -403,7 +403,7 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `saving the main criterion finishes when every extra is touched`() {
-        val harness = DragHarness(COMPACT_MAIN_CRITERION_ID)
+        val harness = DragHarness(MAIN_CRITERION_ID)
         harness.mainSaved = false
         harness.touched.value = extraIds.toSet()
         val newTouched = harness.controller.start(40)
@@ -411,7 +411,7 @@ class LollipopSliderLogicTest {
         harness.controller.release(scoreBeforeDrag = 3, finalScore = 40, newTouched = newTouched)
         harness.saveCallbacks.single()()
 
-        assertEquals(listOf(COMPACT_MAIN_CRITERION_ID to 40), harness.submitted)
+        assertEquals(listOf(MAIN_CRITERION_ID to 40), harness.submitted)
         assertTrue(harness.allDone.value)
     }
 
@@ -440,12 +440,12 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `adjust changes the score and touches the criterion without advancing`() {
-        val harness = DragHarness(COMPACT_MAIN_CRITERION_ID)
+        val harness = DragHarness(MAIN_CRITERION_ID)
 
         harness.controller.adjust(40f)
 
         assertEquals(listOf(40), harness.dispatched)
-        assertEquals(setOf(COMPACT_MAIN_CRITERION_ID), harness.touched.value)
+        assertEquals(setOf(MAIN_CRITERION_ID), harness.touched.value)
         assertEquals(emptyList<Pair<String, Int>>(), harness.submitted)
         assertEquals(-1, harness.activeIndex.intValue)
         assertFalse(harness.isDragging.value)
@@ -465,11 +465,11 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `confirm submits the current main score and moves to the first extra`() {
-        val harness = DragHarness(COMPACT_MAIN_CRITERION_ID, startScore = 30)
+        val harness = DragHarness(MAIN_CRITERION_ID, startScore = 30)
 
         harness.controller.confirm()
 
-        assertEquals(listOf(COMPACT_MAIN_CRITERION_ID to 30), harness.submitted)
+        assertEquals(listOf(MAIN_CRITERION_ID to 30), harness.submitted)
         assertEquals(-1, harness.activeIndex.intValue)
         harness.saveCallbacks.single().invoke()
         assertEquals(0, harness.activeIndex.intValue)
@@ -489,7 +489,7 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `adjust and confirm do nothing while a submit is in flight`() {
-        val harness = DragHarness(COMPACT_MAIN_CRITERION_ID)
+        val harness = DragHarness(MAIN_CRITERION_ID)
         val controller = harness.controller.copy(isSubmitting = { true })
 
         controller.adjust(40f)
@@ -505,7 +505,7 @@ class LollipopSliderLogicTest {
         EXTRA_CRITERIA.forEach { assertEquals(it.labelRes, criterionLabelRes(it.id)) }
         assertEquals(
             R.string.compare_criteria_largely_recommended,
-            criterionLabelRes(COMPACT_MAIN_CRITERION_ID)
+            criterionLabelRes(MAIN_CRITERION_ID)
         )
     }
 

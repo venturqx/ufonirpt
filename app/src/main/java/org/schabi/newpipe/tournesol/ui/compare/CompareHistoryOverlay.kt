@@ -57,19 +57,19 @@ import org.schabi.newpipe.R
 import org.schabi.newpipe.database.history.model.StreamHistoryEntry
 
 @Composable
-internal fun CompareCompactHistoryOverlay(
+internal fun CompareHistoryOverlay(
     state: CompareUiState,
-    pair: CompareCompactPair,
-    selection: CompareCompactSelectionState,
-    overlay: CompareCompactOverlayState,
-    choices: CompareCompactOverlayChoices,
+    pair: ComparePair,
+    selection: CompareSelectionState,
+    overlay: CompareOverlayState,
+    choices: CompareOverlayChoices,
     context: Context,
     actions: CompareActions
 ) {
     if (overlay.hasOpened) {
         val density = LocalDensity.current
         val overlayBackground = colorResource(R.color.tournesol_overlay_surface)
-        val metrics = CompareCompactOverlayGridMetrics(
+        val metrics = CompareOverlayGridMetrics(
             cardHeightPx = with(density) { OVERLAY_CARD_HEIGHT.roundToPx() },
             rowSpacingPx = with(density) { OVERLAY_ROW_SPACING.roundToPx() },
             columnSpacingPx = with(density) { OVERLAY_COLUMN_SPACING.roundToPx() }
@@ -99,7 +99,7 @@ internal fun CompareCompactHistoryOverlay(
                         .navigationBarsPadding(),
                     contentAlignment = Alignment.TopCenter
                 ) {
-                    CompareCompactHistoryOverlayBody(
+                    CompareHistoryOverlayBody(
                         state = state,
                         pair = pair,
                         selection = selection,
@@ -116,18 +116,18 @@ internal fun CompareCompactHistoryOverlay(
 }
 
 @Composable
-private fun CompareCompactHistoryOverlayBody(
+private fun CompareHistoryOverlayBody(
     state: CompareUiState,
-    pair: CompareCompactPair,
-    selection: CompareCompactSelectionState,
-    overlay: CompareCompactOverlayState,
-    choices: CompareCompactOverlayChoices,
-    metrics: CompareCompactOverlayGridMetrics,
+    pair: ComparePair,
+    selection: CompareSelectionState,
+    overlay: CompareOverlayState,
+    choices: CompareOverlayChoices,
+    metrics: CompareOverlayGridMetrics,
     context: Context,
     actions: CompareActions
 ) {
     val overlayEntries = choices.entries
-    val accentColor = compactAccent(overlay.target)
+    val accentColor = sideAccent(overlay.target)
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -162,7 +162,7 @@ private fun CompareCompactHistoryOverlayBody(
                 isEntryCompared
             )
         }
-        val page = CompareCompactOverlayPage(
+        val page = CompareOverlayPage(
             overlayEntries,
             visibleIndices,
             visibleRowsPerPage,
@@ -207,13 +207,13 @@ private fun CompareCompactHistoryOverlayBody(
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            CompareCompactOverlayHeader(
+            CompareOverlayHeader(
                 bookmarksTab = overlay.bookmarksTab,
                 accentColor = accentColor,
                 pageLabel = "${currentPage + 1}/${page.pageCount}",
                 onClose = { overlay.show = false }
             )
-            CompareCompactOverlayGrid(
+            CompareOverlayGrid(
                 state = state,
                 overlay = overlay,
                 choices = choices,
@@ -231,7 +231,7 @@ private fun CompareCompactHistoryOverlayBody(
                     .fillMaxWidth()
                     .weight(1f)
             )
-            CompareCompactOverlayFooter(
+            CompareOverlayFooter(
                 overlay = overlay,
                 page = page,
                 accentColor = accentColor,
@@ -243,8 +243,8 @@ private fun CompareCompactHistoryOverlayBody(
 
 private fun pickOverlayEntry(
     absoluteIndex: Int,
-    overlay: CompareCompactOverlayState,
-    selection: CompareCompactSelectionState,
+    overlay: CompareOverlayState,
+    selection: CompareSelectionState,
     onDropSuggestion: (SuggestionSlot) -> Unit
 ) {
     when (overlay.target) {
@@ -263,7 +263,7 @@ private fun pickOverlayEntry(
 }
 
 @Composable
-private fun CompareCompactOverlayHeader(
+private fun CompareOverlayHeader(
     bookmarksTab: Boolean,
     accentColor: Color,
     pageLabel: String,
@@ -313,9 +313,9 @@ private fun CompareCompactOverlayHeader(
 }
 
 @Composable
-private fun CompareCompactOverlayFooter(
-    overlay: CompareCompactOverlayState,
-    page: CompareCompactOverlayPage,
+private fun CompareOverlayFooter(
+    overlay: CompareOverlayState,
+    page: CompareOverlayPage,
     accentColor: Color,
     context: Context
 ) {
@@ -346,7 +346,7 @@ private fun CompareCompactOverlayFooter(
             )
         }
         if (page.pageCount > 1) {
-            CompareCompactOverlayPager(
+            CompareOverlayPager(
                 overlay = overlay,
                 page = page,
                 modifier = Modifier.fillMaxWidth().align(Alignment.Center)
@@ -356,9 +356,9 @@ private fun CompareCompactOverlayFooter(
 }
 
 @Composable
-private fun CompareCompactOverlayPager(
-    overlay: CompareCompactOverlayState,
-    page: CompareCompactOverlayPage,
+private fun CompareOverlayPager(
+    overlay: CompareOverlayState,
+    page: CompareOverlayPage,
     modifier: Modifier = Modifier
 ) {
     val currentPage = page.currentPage

@@ -25,7 +25,7 @@ internal fun writeBookmarksTabPref(context: Context, bookmarksTab: Boolean) {
         .edit().putBoolean(BOOKMARKS_TAB_PREF, bookmarksTab).apply()
 }
 
-internal class CompareCompactSelectionState(
+internal class CompareSelectionState(
     leftHistoryIndex: MutableIntState,
     rightHistoryIndex: MutableIntState,
     initialPairSeeded: MutableState<Boolean>,
@@ -60,7 +60,7 @@ internal class CompareCompactSelectionState(
         }
     }
 
-    fun anchorTo(pair: CompareCompactPair) {
+    fun anchorTo(pair: ComparePair) {
         leftAnchor.entry = pair.left.selected
         rightAnchor.entry = pair.right.selected
     }
@@ -73,7 +73,7 @@ internal class CompareCompactSelectionState(
         val settled = settledHistoryIndices(
             leftEntries,
             rightEntries,
-            CompactHistoryIndices(leftHistoryIndex, rightHistoryIndex, initialPairSeeded),
+            HistoryIndices(leftHistoryIndex, rightHistoryIndex, initialPairSeeded),
             seedAllowed
         )
         leftHistoryIndex = settled.left
@@ -81,12 +81,12 @@ internal class CompareCompactSelectionState(
         initialPairSeeded = settled.initialPairSeeded
     }
 
-    fun keepSidesDistinct(pair: CompareCompactPair) {
+    fun keepSidesDistinct(pair: ComparePair) {
         separatedRightIndex(pair, rightHistoryIndex)
             ?.let { rightHistoryIndex = it }
     }
 
-    fun randomize(side: CompareCompactSide, other: CompareCompactSide) {
+    fun randomize(side: CompareSide, other: CompareSide) {
         val entries = side.entries
         if (entries.size >= 2) {
             val pool = randomHistoryPool(
@@ -101,7 +101,7 @@ internal class CompareCompactSelectionState(
     }
 }
 
-internal class CompareCompactOverlayState(
+internal class CompareOverlayState(
     hasOpened: MutableState<Boolean>,
     rowsPerPage: MutableIntState,
     index: MutableIntState,
@@ -112,7 +112,7 @@ internal class CompareCompactOverlayState(
     var hasOpened by hasOpened
     var rowsPerPage by rowsPerPage
     val pageSize: Int
-        get() = COMPACT_OVERLAY_GRID_COLUMNS * rowsPerPage
+        get() = OVERLAY_GRID_COLUMNS * rowsPerPage
     var index by index
     var page by page
     var bookmarksTab by bookmarksTab
@@ -155,25 +155,25 @@ internal class CompareCompactOverlayState(
         }
     }
 
-    fun goToPage(overlayPage: CompareCompactOverlayPage, targetPage: Int) {
+    fun goToPage(overlayPage: CompareOverlayPage, targetPage: Int) {
         page = targetPage
         index = overlayPage.indexOnPage(targetPage)
     }
 }
 
 @Composable
-internal fun rememberCompareCompactSelectionState(): CompareCompactSelectionState {
+internal fun rememberCompareSelectionState(): CompareSelectionState {
     val leftHistoryIndex = rememberSaveable { mutableIntStateOf(0) }
     val rightHistoryIndex = rememberSaveable { mutableIntStateOf(0) }
     val initialPairSeeded = rememberSaveable { mutableStateOf(false) }
     val historyPicker = remember { CompareHistoryPicker(Random.Default) }
     return remember {
-        CompareCompactSelectionState(leftHistoryIndex, rightHistoryIndex, initialPairSeeded, historyPicker)
+        CompareSelectionState(leftHistoryIndex, rightHistoryIndex, initialPairSeeded, historyPicker)
     }
 }
 
 @Composable
-internal fun rememberCompareCompactOverlayState(context: Context): CompareCompactOverlayState {
+internal fun rememberCompareOverlayState(context: Context): CompareOverlayState {
     val hasOpened = rememberSaveable { mutableStateOf(false) }
     val rowsPerPage = rememberSaveable { mutableIntStateOf(4) }
     val index = rememberSaveable { mutableIntStateOf(0) }
@@ -184,6 +184,6 @@ internal fun rememberCompareCompactOverlayState(context: Context): CompareCompac
         )
     }
     return remember {
-        CompareCompactOverlayState(hasOpened, rowsPerPage, index, page, bookmarksTab)
+        CompareOverlayState(hasOpened, rowsPerPage, index, page, bookmarksTab)
     }
 }

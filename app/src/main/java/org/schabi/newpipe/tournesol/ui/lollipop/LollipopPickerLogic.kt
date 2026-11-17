@@ -5,7 +5,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.ui.CompareCriterion
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 
@@ -107,7 +107,7 @@ internal class LollipopBarController(
     }
 
     private fun setScoreAt(index: Int, value: Int) {
-        if (criteria[index].id == COMPACT_MAIN_CRITERION_ID) {
+        if (criteria[index].id == MAIN_CRITERION_ID) {
             onMainScoreChange(value)
         } else {
             onScoreChange(criteria[index].id, value)

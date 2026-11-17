@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.history.model.StreamHistoryEntry
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 
 class CompareControllerTest {
     private var rig = CompareRig()
@@ -30,7 +30,7 @@ class CompareControllerTest {
 
     private fun assertNoPairToast(res: Int) {
         rig.toasts.clear()
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 1) {}
+        rig.submitCriterion(MAIN_CRITERION_ID, 1) {}
         assertEquals(listOf(shortToast(message(res))), rig.toasts)
     }
 

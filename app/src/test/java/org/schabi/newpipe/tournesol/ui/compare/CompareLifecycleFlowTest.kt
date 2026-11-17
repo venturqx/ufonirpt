@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.schabi.newpipe.R
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 
 class CompareLifecycleFlowTest {
     private val rig = CompareRig()
@@ -24,7 +24,7 @@ class CompareLifecycleFlowTest {
     fun `signing out cancels a running submission`() {
         rig.selectPair(PAIR_AB)
         rig.deliver()
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
 
         rig.signedOut()
         assertFalse(state.submitInProgress)
@@ -99,7 +99,7 @@ class CompareLifecycleFlowTest {
         rig.signedOut()
         rig.deliver()
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         rig.deliver()
 
         assertEquals(1, successes)
@@ -110,7 +110,7 @@ class CompareLifecycleFlowTest {
     fun `destroying the view cancels a running submission`() {
         rig.selectPair(PAIR_AB)
         rig.deliver()
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
 
         rig.destroyView()
         rig.deliver()
@@ -135,7 +135,7 @@ class CompareLifecycleFlowTest {
         assertTrue(state.submitted)
         assertTrue(state.extraSubmitted)
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30, onSuccess)
+        rig.submitCriterion(MAIN_CRITERION_ID, 30, onSuccess)
         assertEquals(listOf(shortToast(message(R.string.compare_loading_history))), rig.toasts)
     }
 

@@ -15,7 +15,7 @@ import org.schabi.newpipe.database.history.model.StreamHistoryEntry
 import org.schabi.newpipe.database.stream.model.StreamEntity
 import org.schabi.newpipe.extractor.stream.StreamType
 
-class CompareCompactStateTest {
+class CompareScreenStateTest {
     private fun entry(name: String, streamId: Long) = StreamHistoryEntry(
         streamEntity = StreamEntity(
             serviceId = 0,
@@ -36,14 +36,14 @@ class CompareCompactStateTest {
     private val d = entry("d", 4)
     private val entries = listOf(a, b, c, d)
 
-    private fun selection(left: Int = 0, right: Int = 0, seeded: Boolean = false, seed: Int = 0) = CompareCompactSelectionState(
+    private fun selection(left: Int = 0, right: Int = 0, seeded: Boolean = false, seed: Int = 0) = CompareSelectionState(
         mutableIntStateOf(left),
         mutableIntStateOf(right),
         mutableStateOf(seeded),
         CompareHistoryPicker(Random(seed))
     )
 
-    private fun overlay(rowsPerPage: Int = 4, index: Int = 0, page: Int = 0) = CompareCompactOverlayState(
+    private fun overlay(rowsPerPage: Int = 4, index: Int = 0, page: Int = 0) = CompareOverlayState(
         mutableStateOf(false),
         mutableIntStateOf(rowsPerPage),
         mutableIntStateOf(index),
@@ -52,10 +52,10 @@ class CompareCompactStateTest {
     )
 
     private fun pairOf(
-        selection: CompareCompactSelectionState,
+        selection: CompareSelectionState,
         left: List<StreamHistoryEntry> = entries,
         right: List<StreamHistoryEntry> = entries
-    ) = compareCompactPair(left, right, selection.leftHistoryIndex, selection.rightHistoryIndex, null, null, null)
+    ) = buildComparePair(left, right, selection.leftHistoryIndex, selection.rightHistoryIndex, null, null, null)
 
     @Test
     fun `select and historyIndex address one side`() {
@@ -211,7 +211,7 @@ class CompareCompactStateTest {
     @Test
     fun `resetPosition and goToPage move the overlay cursor`() {
         val overlay = overlay(index = 5, page = 1)
-        val page = CompareCompactOverlayPage(List(10) { entry("v$it", it + 1L) }, (0 until 10).toList(), 4, 5, null)
+        val page = CompareOverlayPage(List(10) { entry("v$it", it + 1L) }, (0 until 10).toList(), 4, 5, null)
         overlay.goToPage(page, 2)
         assertEquals(2, overlay.page)
         assertEquals(9, overlay.index)

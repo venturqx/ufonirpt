@@ -64,8 +64,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import org.schabi.newpipe.R
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CriteriaScore
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.SCORE_MAX
 import org.schabi.newpipe.tournesol.SCORE_MIN
 import org.schabi.newpipe.tournesol.ui.shadedAccent
@@ -93,7 +93,7 @@ internal fun LargelyRecommendedSlider(
     hoistedDragScore: MutableState<Int?>? = null
 ) {
     val selectedCriterionId = criterionIdAt(activeIndex.intValue)
-    val isMain = selectedCriterionId == COMPACT_MAIN_CRITERION_ID
+    val isMain = selectedCriterionId == MAIN_CRITERION_ID
     val currentScore = criterionScore(selectedCriterionId, mainScore, scores)
 
     val currentOnMainChange by rememberUpdatedState(onMainScoreChange)

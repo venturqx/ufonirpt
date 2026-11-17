@@ -63,7 +63,7 @@ import org.schabi.newpipe.tournesol.ui.shadedAccent
 import org.schabi.newpipe.ui.components.items.Stream
 import org.schabi.newpipe.ui.components.items.stream.StreamThumbnail
 
-internal fun compactAccent(target: OverlayTarget): Color = when (target) {
+internal fun sideAccent(target: OverlayTarget): Color = when (target) {
     OverlayTarget.LEFT -> Color(0xFF42A5F5)
     OverlayTarget.RIGHT -> Color(0xFFE57373)
 }
@@ -155,10 +155,10 @@ private fun Modifier.pulsingBorder(color: Color, alpha: State<Float>): Modifier 
 }
 
 @Composable
-internal fun CompareCompactPairSection(
-    pair: CompareCompactPair,
-    selection: CompareCompactSelectionState,
-    overlay: CompareCompactOverlayState,
+internal fun ComparePairSection(
+    pair: ComparePair,
+    selection: CompareSelectionState,
+    overlay: CompareOverlayState,
     isDraggingLeft: State<Boolean>,
     isDraggingRight: State<Boolean>,
     playingPulse: State<Float>?,
@@ -169,7 +169,7 @@ internal fun CompareCompactPairSection(
     val right = pair.right
     val showLeftContent = left.showContent
     val showRightContent = right.showContent
-    val openHistoryOverlay: (CompareCompactSide) -> Unit = { side ->
+    val openHistoryOverlay: (CompareSide) -> Unit = { side ->
         overlay.open(side.target, side.entries, selection.historyIndex(side.target))
     }
     if (showLeftContent || showRightContent) {
@@ -188,19 +188,19 @@ internal fun CompareCompactPairSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (showLeftContent) {
-                            CompareCompactStepButtons(
+                            CompareStepButtons(
                                 side = left,
                                 other = right,
                                 selection = selection,
                                 onRandomizeSuggestion = actions.onRandomizeLeft,
                                 onDropSuggestion = actions.onDropSuggestion
                             )
-                            CompareCompactThumbnail(
+                            CompareThumbnail(
                                 side = left,
                                 dragging = isDraggingLeft.value,
                                 playingPulse = playingPulse,
                                 onClick = { openHistoryOverlay(left) },
-                                onLongClick = { openCompactSideVideo(left, actions.onNavigateToVideo) },
+                                onLongClick = { openSideVideo(left, actions.onNavigateToVideo) },
                                 modifier = Modifier.weight(1f)
                             )
                         } else {
@@ -218,15 +218,15 @@ internal fun CompareCompactPairSection(
                         }
 
                         if (showRightContent) {
-                            CompareCompactThumbnail(
+                            CompareThumbnail(
                                 side = right,
                                 dragging = isDraggingRight.value,
                                 playingPulse = playingPulse,
                                 onClick = { openHistoryOverlay(right) },
-                                onLongClick = { openCompactSideVideo(right, actions.onNavigateToVideo) },
+                                onLongClick = { openSideVideo(right, actions.onNavigateToVideo) },
                                 modifier = Modifier.weight(1f)
                             )
-                            CompareCompactStepButtons(
+                            CompareStepButtons(
                                 side = right,
                                 other = left,
                                 selection = selection,
@@ -243,16 +243,16 @@ internal fun CompareCompactPairSection(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                CompareCompactSideLabel(
+                ClickableSideLabel(
                     side = left,
                     onClick = { openHistoryOverlay(left) },
-                    onLongClick = { openCompactSideVideo(left, actions.onNavigateToVideo) },
+                    onLongClick = { openSideVideo(left, actions.onNavigateToVideo) },
                     modifier = Modifier.weight(1f)
                 )
-                CompareCompactSideLabel(
+                ClickableSideLabel(
                     side = right,
                     onClick = { openHistoryOverlay(right) },
-                    onLongClick = { openCompactSideVideo(right, actions.onNavigateToVideo) },
+                    onLongClick = { openSideVideo(right, actions.onNavigateToVideo) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -261,10 +261,10 @@ internal fun CompareCompactPairSection(
 }
 
 @Composable
-private fun CompareCompactStepButtons(
-    side: CompareCompactSide,
-    other: CompareCompactSide,
-    selection: CompareCompactSelectionState,
+private fun CompareStepButtons(
+    side: CompareSide,
+    other: CompareSide,
+    selection: CompareSelectionState,
     onRandomizeSuggestion: () -> Unit,
     onDropSuggestion: (SuggestionSlot) -> Unit
 ) {
@@ -276,7 +276,7 @@ private fun CompareCompactStepButtons(
         }
     }
     HistoryStepButtons(
-        tint = compactAccent(side.target),
+        tint = sideAccent(side.target),
         canStepUp = side.stepUp != null,
         canStepDown = side.stepDown != null,
         playing = side.isCurrent,
@@ -298,8 +298,8 @@ private fun CompareCompactStepButtons(
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-private fun CompareCompactThumbnail(
-    side: CompareCompactSide,
+private fun CompareThumbnail(
+    side: CompareSide,
     dragging: Boolean,
     playingPulse: State<Float>?,
     onClick: () -> Unit,
@@ -307,7 +307,7 @@ private fun CompareCompactThumbnail(
     modifier: Modifier = Modifier
 ) {
     val scale = LocalCompareScale.current
-    val accent = compactAccent(side.target)
+    val accent = sideAccent(side.target)
     val isCurrent = side.isCurrent
     val suggested = side.suggested
     val selected = side.selected
@@ -370,8 +370,8 @@ private fun CompareCompactThumbnail(
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-private fun CompareCompactSideLabel(
-    side: CompareCompactSide,
+private fun ClickableSideLabel(
+    side: CompareSide,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -393,7 +393,7 @@ private fun CompareCompactSideLabel(
 }
 
 @Composable
-internal fun CompareCompactNotes(state: CompareUiState, pair: CompareCompactPair) {
+internal fun CompareNotes(state: CompareUiState, pair: ComparePair) {
     val scale = LocalCompareScale.current
     val leftNote = pair.left.selected?.takeIf { !pair.left.hasSuggested }?.let(state::noteOf).orEmpty()
     val rightNote = pair.right.selected?.takeIf { !pair.right.hasSuggested }?.let(state::noteOf).orEmpty()
@@ -404,14 +404,14 @@ internal fun CompareCompactNotes(state: CompareUiState, pair: CompareCompactPair
         ) {
             CompareNoteLabel(
                 note = leftNote,
-                color = shadedAccent(compactAccent(OverlayTarget.LEFT)),
+                color = shadedAccent(sideAccent(OverlayTarget.LEFT)),
                 iconSize = 18.dp * scale,
                 mirrored = false,
                 modifier = Modifier.weight(1f)
             )
             CompareNoteLabel(
                 note = rightNote,
-                color = shadedAccent(compactAccent(OverlayTarget.RIGHT)),
+                color = shadedAccent(sideAccent(OverlayTarget.RIGHT)),
                 iconSize = 18.dp * scale,
                 mirrored = true,
                 modifier = Modifier.weight(1f)

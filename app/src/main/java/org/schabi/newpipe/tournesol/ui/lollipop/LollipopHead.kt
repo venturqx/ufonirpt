@@ -40,7 +40,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.schabi.newpipe.R
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.ui.CompareCriterion
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 import org.schabi.newpipe.tournesol.ui.shadedAccent
@@ -244,7 +244,7 @@ internal fun LollipopHeadsRow(
 ) {
     val mainCriterion = remember {
         CompareCriterion(
-            id = COMPACT_MAIN_CRITERION_ID,
+            id = MAIN_CRITERION_ID,
             labelRes = R.string.compare_criteria_largely_recommended,
             iconRes = R.drawable.logo_small
         )

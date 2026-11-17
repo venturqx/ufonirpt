@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.schabi.newpipe.R
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.SCORE_MAX
 import org.schabi.newpipe.tournesol.SCORE_MIN
 import org.schabi.newpipe.tournesol.ui.CompareCriterion
@@ -150,7 +150,7 @@ class LollipopPickerLogicTest {
     @Test
     fun `main head leads the row and maps to the last description index`() {
         assertEquals(EXTRA_CRITERIA.size, headsRowDescriptionIndex(0))
-        assertEquals(COMPACT_MAIN_CRITERION_ID, criterionIdAt(headsRowDescriptionIndex(0)))
+        assertEquals(MAIN_CRITERION_ID, criterionIdAt(headsRowDescriptionIndex(0)))
     }
 
     @Test
@@ -186,7 +186,7 @@ class LollipopPickerLogicTest {
 
     private class BarHarness {
         val criteria = EXTRA_CRITERIA + CompareCriterion(
-            id = COMPACT_MAIN_CRITERION_ID,
+            id = MAIN_CRITERION_ID,
             labelRes = R.string.compare_criteria_largely_recommended,
             iconRes = R.drawable.logo_small
         )

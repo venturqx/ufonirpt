@@ -1,11 +1,11 @@
 package org.schabi.newpipe.tournesol.ui.compare
 
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CompareKey
 import org.schabi.newpipe.tournesol.ComparePairSelection
 import org.schabi.newpipe.tournesol.CompareScoreStore
 import org.schabi.newpipe.tournesol.ComparisonScores
 import org.schabi.newpipe.tournesol.CriteriaScore
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.compareKeyFor
 import org.schabi.newpipe.tournesol.scoresWithCriterion
 import org.schabi.newpipe.tournesol.ui.defaultExtraScores
@@ -55,7 +55,7 @@ internal class ComparePairTracker(
 
     fun restoreScores(criteriaScores: List<CriteriaScore>) {
         criteriaScores.forEach {
-            if (it.criteria == COMPACT_MAIN_CRITERION_ID) {
+            if (it.criteria == MAIN_CRITERION_ID) {
                 state.score = it.score
             } else {
                 state.updateExtraScore(it.criteria, it.score)

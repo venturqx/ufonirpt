@@ -6,8 +6,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CompareScoreStore
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 
 class RateLaterTest {
     private val rig = CompareRig()
@@ -78,7 +78,7 @@ class RateLaterTest {
         rig.selectPair(PAIR_AB)
         rig.deliver()
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30) {}
+        rig.submitCriterion(MAIN_CRITERION_ID, 30) {}
         rig.deliver()
 
         assertFalse(rig.rateLater.isFlagged(UID_A))
@@ -178,7 +178,7 @@ class RateLaterTest {
         rig.selectPair(PAIR_AB)
         rig.deliver()
 
-        rig.submitCriterion(COMPACT_MAIN_CRITERION_ID, 30) {}
+        rig.submitCriterion(MAIN_CRITERION_ID, 30) {}
         rig.deliver()
         rig.historyChanged(listOf(historyEntry(URL_A, 1, t1), historyEntry(URL_B, 2, t2)))
 

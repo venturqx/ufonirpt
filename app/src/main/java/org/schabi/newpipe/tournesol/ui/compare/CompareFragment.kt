@@ -61,7 +61,7 @@ class CompareFragment : Fragment() {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 AppTheme {
-                    CompareCompactScreen(
+                    CompareScreen(
                         state = uiState,
                         actions = actions,
                         showGreeting = currentVideo == null,

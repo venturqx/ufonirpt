@@ -5,8 +5,8 @@ import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.MutableState
 import kotlin.math.roundToInt
 import org.schabi.newpipe.R
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.CriteriaScore
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.SCORE_MAX
 import org.schabi.newpipe.tournesol.SCORE_MIN
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
@@ -104,7 +104,7 @@ internal fun buildQualifierLine(criterionId: String, score: Int): QualifierLine 
 }
 
 internal fun criterionIdAt(activeIndex: Int): String = if (activeIndex < 0 || activeIndex == EXTRA_CRITERIA.size) {
-    COMPACT_MAIN_CRITERION_ID
+    MAIN_CRITERION_ID
 } else {
     EXTRA_CRITERIA[activeIndex].id
 }
@@ -113,7 +113,7 @@ internal fun criterionLabelRes(criterionId: String): Int = EXTRA_CRITERIA.firstO
 
 internal fun touchedExtraCount(touched: Set<String>): Int = EXTRA_CRITERIA.count { it.id in touched }
 
-internal fun criterionScore(criterionId: String, mainScore: Int, scores: Map<String, Int>): Int = if (criterionId == COMPACT_MAIN_CRITERION_ID) mainScore else scores[criterionId] ?: 0
+internal fun criterionScore(criterionId: String, mainScore: Int, scores: Map<String, Int>): Int = if (criterionId == MAIN_CRITERION_ID) mainScore else scores[criterionId] ?: 0
 
 internal fun firstUntouchedExtraIndex(touched: Set<String>): Int? = EXTRA_CRITERIA.indexOfFirst { it.id !in touched }.takeIf { it >= 0 }
 
@@ -186,7 +186,7 @@ internal data class SliderDragController(
             touchedCriteria.value = touchedCriteria.value - criterionId
             return
         }
-        if (criterionId == COMPACT_MAIN_CRITERION_ID) {
+        if (criterionId == MAIN_CRITERION_ID) {
             onSubmit1(criterionId, finalScore) {
                 if (criterionIdAt(activeIndex.intValue) == criterionId) {
                     advance(newTouched, mainSaved = true)

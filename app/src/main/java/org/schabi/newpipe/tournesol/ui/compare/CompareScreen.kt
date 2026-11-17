@@ -37,25 +37,25 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.schabi.newpipe.R
-import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.ComparePairSelection
 import org.schabi.newpipe.tournesol.CompareRepository
+import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.ui.CompareCriterion
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 import org.schabi.newpipe.tournesol.ui.LocalCompareScale
 import org.schabi.newpipe.tournesol.ui.login.TournesolLoginDialog
 import org.schabi.newpipe.tournesol.ui.lollipop.LollipopPickerWithIntro
 
-private val COMPACT_DIMENSIONS = listOf(
+private val ALL_CRITERIA = listOf(
     CompareCriterion(
-        id = COMPACT_MAIN_CRITERION_ID,
+        id = MAIN_CRITERION_ID,
         labelRes = R.string.compare_criteria_largely_recommended,
         iconRes = R.drawable.logo_small
     )
 ) + EXTRA_CRITERIA
 
 @Composable
-internal fun CompareCompactScreen(
+internal fun CompareScreen(
     state: CompareUiState,
     actions: CompareActions,
     showGreeting: Boolean = true,
@@ -68,14 +68,14 @@ internal fun CompareCompactScreen(
     val pickerDragScore = remember { mutableStateOf<Int?>(null) }
     val isDraggingLeft = remember { derivedStateOf { (pickerDragScore.value ?: 0) < 0 } }
     val isDraggingRight = remember { derivedStateOf { (pickerDragScore.value ?: 0) > 0 } }
-    val overlay = rememberCompareCompactOverlayState(context)
+    val overlay = rememberCompareOverlayState(context)
     val leftEntries = remember(state.historyEntries, state.currentEntry) {
-        compactLeftEntries(state.historyEntries, state.currentEntry)
+        leftEntriesWithCurrent(state.historyEntries, state.currentEntry)
     }
     val rightEntries = state.historyEntries
-    val selection = rememberCompareCompactSelectionState()
+    val selection = rememberCompareSelectionState()
     selection.followEntries(leftEntries, rightEntries)
-    val pair = compareCompactPair(
+    val pair = buildComparePair(
         leftEntries,
         rightEntries,
         selection.leftHistoryIndex,
@@ -86,9 +86,9 @@ internal fun CompareCompactScreen(
     )
     selection.anchorTo(pair)
     val overlayEntries = remember(overlay.target, leftEntries, rightEntries, pair.right.avoid, state.currentEntry) {
-        compactOverlayEntries(overlay.target, leftEntries, rightEntries, pair.right.avoid, state.currentEntry)
+        overlayEntriesFor(overlay.target, leftEntries, rightEntries, pair.right.avoid, state.currentEntry)
     }
-    val overlayChoices = CompareCompactOverlayChoices(
+    val overlayChoices = CompareOverlayChoices(
         entries = overlayEntries,
         avoid = pair.side(overlay.target).avoid,
         against = pair.side(overlay.target).stepAvoid
@@ -99,7 +99,7 @@ internal fun CompareCompactScreen(
         null
     }
     val screenStatus = compareScreenStatus(state, pair.selection, CompareRepository::buildTournesolUid)
-    CompareCompactEffects(
+    CompareEffects(
         state = state,
         pair = pair,
         selection = selection,
@@ -113,12 +113,12 @@ internal fun CompareCompactScreen(
         }
     }
 
-    CompareCompactScaffold(
+    CompareScaffold(
         reserveMiniPlayerSpace = reserveMiniPlayerSpace,
         externalScroll = externalScroll,
         onContentMeasured = onContentMeasured,
         overlay = {
-            CompareCompactHistoryOverlay(
+            CompareHistoryOverlay(
                 state = state,
                 pair = pair,
                 selection = selection,
@@ -129,7 +129,7 @@ internal fun CompareCompactScreen(
             )
         }
     ) { wideLayout ->
-        CompareCompactSections(
+        CompareSections(
             wideLayout = wideLayout,
             greetingSection = {
                 if (showGreeting || screenStatus == CompareScreenStatus.NeedsLogin) {
@@ -144,7 +144,7 @@ internal fun CompareCompactScreen(
                 }
             },
             pairSection = {
-                CompareCompactPairSection(
+                ComparePairSection(
                     pair = pair,
                     selection = selection,
                     overlay = overlay,
@@ -155,7 +155,7 @@ internal fun CompareCompactScreen(
                 )
             },
             ratingSection = {
-                CompareCompactRatingSection(
+                CompareRatingSection(
                     state = state,
                     screenStatus = screenStatus,
                     pairKey = pair.selection,
@@ -165,10 +165,10 @@ internal fun CompareCompactScreen(
                 )
             }
         )
-        CompareCompactNotes(state = state, pair = pair)
+        CompareNotes(state = state, pair = pair)
     }
 
-    CompareCompactDialogs(
+    CompareDialogs(
         state = state,
         overlay = overlay,
         actions = actions
@@ -176,11 +176,11 @@ internal fun CompareCompactScreen(
 }
 
 @Composable
-private fun CompareCompactEffects(
+private fun CompareEffects(
     state: CompareUiState,
-    pair: CompareCompactPair,
-    selection: CompareCompactSelectionState,
-    overlay: CompareCompactOverlayState,
+    pair: ComparePair,
+    selection: CompareSelectionState,
+    overlay: CompareOverlayState,
     overlayEntryCount: Int,
     actions: CompareActions
 ) {
@@ -223,8 +223,8 @@ private fun CompareCompactEffects(
             lastLeftStreamId = leftStreamId
             lastRightStreamId = rightStreamId
             actions.onScoreChange(0)
-            COMPACT_DIMENSIONS.forEach { criterion ->
-                if (criterion.id != COMPACT_MAIN_CRITERION_ID) {
+            ALL_CRITERIA.forEach { criterion ->
+                if (criterion.id != MAIN_CRITERION_ID) {
                     actions.onExtraScoreChange(criterion.id, 0)
                 }
             }
@@ -239,7 +239,7 @@ private fun CompareCompactEffects(
 }
 
 @Composable
-private fun CompareCompactScaffold(
+private fun CompareScaffold(
     reserveMiniPlayerSpace: Boolean,
     externalScroll: Boolean,
     onContentMeasured: ((Int) -> Unit)?,
@@ -250,7 +250,7 @@ private fun CompareCompactScaffold(
     val miniPlayerHeight = dimensionResource(R.dimen.mini_player_height)
     val bottomContentPadding = if (reserveMiniPlayerSpace) miniPlayerHeight + 12.dp else 0.dp
     val embedInDetail = !reserveMiniPlayerSpace
-    val compactNestedScrollInterop = rememberNestedScrollInteropConnection()
+    val nestedScrollInterop = rememberNestedScrollInteropConnection()
     BoxWithConstraints(
         modifier = Modifier
             .then(if (externalScroll) Modifier.fillMaxWidth().wrapContentHeight() else Modifier.fillMaxSize())
@@ -282,13 +282,13 @@ private fun CompareCompactScaffold(
                             .then(
                                 if (externalScroll) {
                                     Modifier
-                                        .nestedScroll(compactNestedScrollInterop)
+                                        .nestedScroll(nestedScrollInterop)
                                         .onGloballyPositioned { coords ->
                                             onContentMeasured?.invoke(coords.size.height)
                                         }
                                 } else if (embedInDetail) {
                                     Modifier
-                                        .nestedScroll(compactNestedScrollInterop)
+                                        .nestedScroll(nestedScrollInterop)
                                         .verticalScroll(rememberScrollState())
                                         .onGloballyPositioned { coords ->
                                             onContentMeasured?.invoke(coords.size.height)
@@ -296,7 +296,7 @@ private fun CompareCompactScaffold(
                                 } else {
                                     Modifier
                                         .weight(1f, fill = false)
-                                        .nestedScroll(compactNestedScrollInterop)
+                                        .nestedScroll(nestedScrollInterop)
                                         .verticalScroll(rememberScrollState())
                                 }
                             )
@@ -314,7 +314,7 @@ private fun CompareCompactScaffold(
 }
 
 @Composable
-private fun CompareCompactSections(
+private fun CompareSections(
     wideLayout: Boolean,
     greetingSection: @Composable () -> Unit,
     pairSection: @Composable () -> Unit,
@@ -350,7 +350,7 @@ private fun CompareCompactSections(
 }
 
 @Composable
-private fun CompareCompactRatingSection(
+private fun CompareRatingSection(
     state: CompareUiState,
     screenStatus: CompareScreenStatus,
     pairKey: ComparePairSelection?,
@@ -409,16 +409,16 @@ private fun CompareCompactRatingSection(
 }
 
 @Composable
-private fun CompareCompactDialogs(
+private fun CompareDialogs(
     state: CompareUiState,
-    overlay: CompareCompactOverlayState,
+    overlay: CompareOverlayState,
     actions: CompareActions
 ) {
     overlay.noteDialogEntry?.let { entry ->
         RateLaterNoteDialog(
             entry = entry,
             initialNote = state.noteOf(entry),
-            accentColor = compactAccent(overlay.target),
+            accentColor = sideAccent(overlay.target),
             onDismiss = { overlay.noteDialogEntry = null },
             onConfirm = { note ->
                 actions.onSetNote(entry, note)
