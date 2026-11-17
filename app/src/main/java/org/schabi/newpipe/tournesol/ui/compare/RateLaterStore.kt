@@ -138,7 +138,6 @@ internal class RateLaterStore(private val backend: RateLaterBackend) {
 
         private var shared: RateLaterStore? = null
 
-        @JvmStatic
         @Synchronized
         fun shared(context: Context): RateLaterStore = shared ?: create(context).also { shared = it }
 

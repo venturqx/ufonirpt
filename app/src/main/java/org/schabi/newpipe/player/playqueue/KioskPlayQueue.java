@@ -11,14 +11,6 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public final class KioskPlayQueue extends AbstractInfoPlayQueue<KioskInfo> {
-    public KioskPlayQueue(final KioskInfo info) {
-        super(info);
-    }
-
-    public KioskPlayQueue(final KioskInfo info, final int index) {
-        super(info, index);
-    }
-
     public KioskPlayQueue(final int serviceId,
                           final String url,
                           final Page nextPage,

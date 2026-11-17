@@ -123,15 +123,13 @@ internal object CompareJsonParser {
             COMPARE_CRITERIA
         )
         val score = scoreData?.optNullableInt("score")
-        val scoreMax = scoreData?.optNullableInt("score_max")
         val uid = "${videoA.uid}|${videoB.uid}|$index"
 
         return CompareRecommendationItem(
             uid = uid,
             videoA = videoA,
             videoB = videoB,
-            largelyRecommendedScore = score,
-            scoreMax = scoreMax
+            largelyRecommendedScore = score
         )
     }
 

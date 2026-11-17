@@ -13,8 +13,7 @@ data class CompareRecommendationItem(
     val uid: String,
     val videoA: CompareComparisonVideo,
     val videoB: CompareComparisonVideo,
-    val largelyRecommendedScore: Int?,
-    val scoreMax: Int?
+    val largelyRecommendedScore: Int?
 )
 
 data class CompareComparisonsResult(

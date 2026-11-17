@@ -113,8 +113,6 @@ internal fun criterionIdAt(activeIndex: Int): String = if (activeIndex < 0 || ac
 
 internal fun criterionLabelRes(criterionId: String): Int = (findExtraCriterion(criterionId) ?: MAIN_CRITERION).shortLabelRes
 
-internal fun touchedExtraCount(touched: Set<String>): Int = EXTRA_CRITERIA.count { it.id in touched }
-
 internal fun criterionScore(criterionId: String, mainScore: Int, scores: Map<String, Int>): Int = if (criterionId == MAIN_CRITERION_ID) mainScore else scores[criterionId] ?: 0
 
 internal fun firstUntouchedExtraIndex(touched: Set<String>): Int? = EXTRA_CRITERIA.indexOfFirst { it.id !in touched }.takeIf { it >= 0 }

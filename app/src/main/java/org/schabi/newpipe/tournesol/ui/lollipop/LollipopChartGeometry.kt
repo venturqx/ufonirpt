@@ -147,14 +147,12 @@ internal class LollipopChartGeometry private constructor(
     }
 
     companion object {
-        @JvmStatic
         fun desiredHeight(scores: DoubleArray, metrics: LollipopChartMetrics): Int {
             val scale = ScoreScale.of(scores, metrics)
             val overhead = scale.topOverhead + scale.bottomOverhead
             return minOf((overhead + scale.desiredBarArea).toInt(), metrics.maxHeight)
         }
 
-        @JvmStatic
         fun of(scores: DoubleArray, metrics: LollipopChartMetrics, width: Int, height: Int): LollipopChartGeometry? {
             if (scores.isEmpty() || width <= 0 || height <= 0) {
                 return null

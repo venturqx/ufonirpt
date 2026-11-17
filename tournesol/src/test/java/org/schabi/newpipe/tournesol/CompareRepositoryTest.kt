@@ -398,7 +398,6 @@ class CompareRepositoryTest {
         val item = result.comparisons.first()
         assertEquals("yt:dQw4w9WgXcQ|yt:9bZkp7q19f0|0", item.uid)
         assertEquals(-65, item.largelyRecommendedScore)
-        assertEquals(100, item.scoreMax)
 
         assertEquals("Video Alpha", item.videoA.title)
         assertEquals("Channel One", item.videoA.uploader)

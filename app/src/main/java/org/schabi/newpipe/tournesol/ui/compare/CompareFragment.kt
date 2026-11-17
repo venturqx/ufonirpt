@@ -153,22 +153,10 @@ class CompareFragment : Fragment() {
         requireContext().startActivity(intent)
     }
 
-    fun openRecommendationsDialog() {
-        controller.recommendations.open()
-    }
-
     override fun onResume() {
         super.onResume()
         if (startRequested) {
             refreshUserInfo()
-            consumePendingOpenComparisons()
-        }
-    }
-
-    fun consumePendingOpenComparisons() {
-        if (pendingOpenComparisons) {
-            pendingOpenComparisons = false
-            openRecommendationsDialog()
         }
     }
 
@@ -179,9 +167,6 @@ class CompareFragment : Fragment() {
     }
 
     companion object {
-        @JvmStatic
-        var pendingOpenComparisons = false
-
         private const val KEY_VIDEO = "compare_video"
         private const val KEY_EMBED_IN_DETAIL = "compare_embed_in_detail"
         private const val KEY_EXTERNAL_SCROLL = "compare_external_scroll"

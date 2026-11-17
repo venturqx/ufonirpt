@@ -96,11 +96,6 @@ internal fun stepUpIndex(
     return if (shown >= 0) stepHistoryIndex(entries, shown, -1, avoid) else null
 }
 
-internal fun visibleHistoryIndices(
-    entries: List<StreamHistoryEntry>,
-    avoid: StreamHistoryEntry?
-): List<Int> = entries.indices.filter { !isSameVideo(entries[it], avoid) }
-
 internal fun recentHistoryIndices(
     entries: List<StreamHistoryEntry>,
     indices: List<Int>,

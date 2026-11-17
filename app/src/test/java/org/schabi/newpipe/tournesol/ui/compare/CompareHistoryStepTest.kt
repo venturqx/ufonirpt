@@ -66,12 +66,6 @@ class CompareHistoryStepTest {
     }
 
     @Test
-    fun `visible indices skip the avoided video and keep absolute positions`() {
-        assertEquals(listOf(0, 2, 3), visibleHistoryIndices(entries, historyEntry("b")))
-        assertEquals(listOf(0, 1, 2, 3), visibleHistoryIndices(entries, null))
-    }
-
-    @Test
     fun `recent indices follow watch date and drop unwatched bookmarks`() {
         val day = java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z")
         val current = historyEntry("now", streamId = -9, accessDate = day.plusDays(9))

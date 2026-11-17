@@ -23,7 +23,6 @@ internal class DistributionCurve private constructor(
             return xRange(bins) != 0f && counts.max() > 0
         }
 
-        @JvmStatic
         fun of(bins: IntArray, counts: IntArray, width: Int, height: Int): DistributionCurve? {
             if (width <= 0 || height <= 0 || !isDrawable(bins, counts)) {
                 return null

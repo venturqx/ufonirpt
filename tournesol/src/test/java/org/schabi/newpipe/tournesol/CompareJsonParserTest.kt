@@ -30,7 +30,6 @@ class CompareJsonParserTest {
         assertNull(empty.videoA.thumbnailUrl)
         assertNull(empty.videoA.videoUrl)
         assertNull(empty.largelyRecommendedScore)
-        assertNull(empty.scoreMax)
 
         val partial = result.comparisons[1]
         assertEquals("sc:track|entity_b_2|2", partial.uid)
@@ -62,7 +61,6 @@ class CompareJsonParserTest {
             """.trimIndent()
         ).comparisons.single()
         assertNull(textScore.largelyRecommendedScore)
-        assertEquals(100, textScore.scoreMax)
     }
 
     @Test

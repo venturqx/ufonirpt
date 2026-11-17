@@ -155,21 +155,6 @@ class LollipopSliderLogicTest {
     }
 
     @Test
-    fun `no touched extras counts zero`() {
-        assertEquals(0, touchedExtraCount(emptySet()))
-    }
-
-    @Test
-    fun `touched extra count ignores slider position and the main criterion`() {
-        assertEquals(2, touchedExtraCount(setOf(extraIds[7], MAIN_CRITERION_ID, extraIds[0])))
-    }
-
-    @Test
-    fun `every touched extra counts up to the criteria size`() {
-        assertEquals(EXTRA_CRITERIA.size, touchedExtraCount(extraIds.toSet()))
-    }
-
-    @Test
     fun `main criterion reads the main score`() {
         assertEquals(42, criterionScore(MAIN_CRITERION_ID, 42, mapOf("reliability" to 7)))
     }
