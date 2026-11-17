@@ -27,7 +27,8 @@ import org.schabi.newpipe.extractor.stream.StreamType;
 import org.schabi.newpipe.info_list.InfoItemBuilder;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.tournesol.TournesolHelper;
-import org.schabi.newpipe.tournesol.ui.scores.TournesolCriterionStyle;
+import org.schabi.newpipe.tournesol.ui.TournesolCriteria;
+import org.schabi.newpipe.tournesol.ui.TournesolCriterion;
 import org.schabi.newpipe.util.Localization;
 
 import java.util.List;
@@ -242,7 +243,7 @@ public class StreamInfoItemHolder extends StreamMiniInfoItemHolder {
         if (criteria == null) {
             return null;
         }
-        final TournesolCriterionStyle style = TournesolCriterionStyle.find(criteria);
+        final TournesolCriterion style = TournesolCriteria.findExtraCriterion(criteria);
         return style != null ? style.getIconRes() : null;
     }
 }

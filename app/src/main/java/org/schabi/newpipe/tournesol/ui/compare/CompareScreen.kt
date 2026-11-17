@@ -39,20 +39,10 @@ import androidx.compose.ui.zIndex
 import org.schabi.newpipe.R
 import org.schabi.newpipe.tournesol.ComparePairSelection
 import org.schabi.newpipe.tournesol.CompareRepository
-import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
-import org.schabi.newpipe.tournesol.ui.CompareCriterion
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 import org.schabi.newpipe.tournesol.ui.LocalCompareScale
 import org.schabi.newpipe.tournesol.ui.login.TournesolLoginDialog
 import org.schabi.newpipe.tournesol.ui.lollipop.LollipopPickerWithIntro
-
-private val ALL_CRITERIA = listOf(
-    CompareCriterion(
-        id = MAIN_CRITERION_ID,
-        labelRes = R.string.compare_criteria_largely_recommended,
-        iconRes = R.drawable.logo_small
-    )
-) + EXTRA_CRITERIA
 
 @Composable
 internal fun CompareScreen(
@@ -223,10 +213,8 @@ private fun CompareEffects(
             lastLeftStreamId = leftStreamId
             lastRightStreamId = rightStreamId
             actions.onScoreChange(0)
-            ALL_CRITERIA.forEach { criterion ->
-                if (criterion.id != MAIN_CRITERION_ID) {
-                    actions.onExtraScoreChange(criterion.id, 0)
-                }
+            EXTRA_CRITERIA.forEach { criterion ->
+                actions.onExtraScoreChange(criterion.id, 0)
             }
         }
     }

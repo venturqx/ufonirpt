@@ -6,8 +6,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
-import org.schabi.newpipe.tournesol.ui.CompareCriterion
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.TournesolCriterion
 
 internal enum class LollipopHeadVariant { BAR, TAB }
 
@@ -68,7 +68,7 @@ internal fun lollipopBarAxis(height: Float, topPadding: Float, bottomPadding: Fl
 )
 
 internal class LollipopBarController(
-    private val criteria: List<CompareCriterion>,
+    private val criteria: List<TournesolCriterion>,
     private val activeIndex: MutableIntState,
     private val dragScore: MutableState<Int?>,
     private val pendingTap: MutableState<PendingTap?>,

@@ -10,6 +10,8 @@ import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.SCORE_MAX
 import org.schabi.newpipe.tournesol.SCORE_MIN
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.MAIN_CRITERION
+import org.schabi.newpipe.tournesol.ui.findExtraCriterion
 
 internal data class QualifierLine(
     val leftArrow: String,
@@ -109,7 +111,7 @@ internal fun criterionIdAt(activeIndex: Int): String = if (activeIndex < 0 || ac
     EXTRA_CRITERIA[activeIndex].id
 }
 
-internal fun criterionLabelRes(criterionId: String): Int = EXTRA_CRITERIA.firstOrNull { it.id == criterionId }?.labelRes ?: R.string.compare_criteria_largely_recommended
+internal fun criterionLabelRes(criterionId: String): Int = (findExtraCriterion(criterionId) ?: MAIN_CRITERION).shortLabelRes
 
 internal fun touchedExtraCount(touched: Set<String>): Int = EXTRA_CRITERIA.count { it.id in touched }
 

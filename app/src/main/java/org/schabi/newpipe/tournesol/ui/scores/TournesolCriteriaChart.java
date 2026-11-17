@@ -17,6 +17,8 @@ import androidx.core.graphics.ColorUtils;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.tournesol.CriterionDistribution;
 import org.schabi.newpipe.tournesol.CriterionScore;
+import org.schabi.newpipe.tournesol.ui.TournesolCriteria;
+import org.schabi.newpipe.tournesol.ui.TournesolCriterion;
 import org.schabi.newpipe.tournesol.ui.lollipop.LollipopChartView;
 import org.schabi.newpipe.views.DistributionCurve;
 import org.schabi.newpipe.views.DistributionCurveView;
@@ -70,8 +72,8 @@ final class TournesolCriteriaChart {
         final List<Drawable> icons = new ArrayList<>();
         final int iconSizePx = dpToPx(32);
         for (final CriterionScore entry : entries) {
-            final TournesolCriterionStyle style =
-                    TournesolCriterionStyle.find(entry.getCriteria());
+            final TournesolCriterion style =
+                    TournesolCriteria.findExtraCriterion(entry.getCriteria());
             if (style != null) {
                 final Drawable d = ContextCompat.getDrawable(context, style.getIconRes());
                 if (d != null) {
@@ -89,8 +91,8 @@ final class TournesolCriteriaChart {
         final int shade = ContextCompat.getColor(context, R.color.tournesol_accent_shade);
         final int[] colors = new int[entries.size()];
         for (int i = 0; i < entries.size(); i++) {
-            final TournesolCriterionStyle style =
-                    TournesolCriterionStyle.find(entries.get(i).getCriteria());
+            final TournesolCriterion style =
+                    TournesolCriteria.findExtraCriterion(entries.get(i).getCriteria());
             colors[i] = ColorUtils.compositeColors(
                     shade, style != null ? style.getColor() : Color.WHITE);
         }
@@ -186,8 +188,8 @@ final class TournesolCriteriaChart {
             return;
         }
         final CriterionScore entry = entries.get(index);
-        final TournesolCriterionStyle style =
-                TournesolCriterionStyle.find(entry.getCriteria());
+        final TournesolCriterion style =
+                TournesolCriteria.findExtraCriterion(entry.getCriteria());
         if (style != null) {
             descRow.title.setText(style.getLabelRes());
             descRow.text.setText(style.getDescriptionRes());

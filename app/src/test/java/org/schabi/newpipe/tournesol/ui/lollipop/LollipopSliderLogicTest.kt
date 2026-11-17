@@ -502,7 +502,7 @@ class LollipopSliderLogicTest {
 
     @Test
     fun `labels resolve for every criterion`() {
-        EXTRA_CRITERIA.forEach { assertEquals(it.labelRes, criterionLabelRes(it.id)) }
+        EXTRA_CRITERIA.forEach { assertEquals(it.shortLabelRes, criterionLabelRes(it.id)) }
         assertEquals(
             R.string.compare_criteria_largely_recommended,
             criterionLabelRes(MAIN_CRITERION_ID)

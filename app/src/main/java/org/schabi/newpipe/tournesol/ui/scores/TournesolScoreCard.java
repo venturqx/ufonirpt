@@ -25,6 +25,7 @@ import org.schabi.newpipe.tournesol.TournesolEntityParser;
 import org.schabi.newpipe.tournesol.TournesolHelper;
 import org.schabi.newpipe.tournesol.TournesolRating;
 import org.schabi.newpipe.tournesol.TournesolScoreCache;
+import org.schabi.newpipe.tournesol.ui.TournesolCriteria;
 import org.schabi.newpipe.tournesol.ui.TournesolVideoRef;
 import org.schabi.newpipe.tournesol.ui.lollipop.LollipopChartViewKt;
 import org.schabi.newpipe.views.ScoreCacheUrls;
@@ -305,7 +306,7 @@ public class TournesolScoreCard extends LinearLayout {
     }
 
     private void displayCriteriaScores(final List<CriterionScore> criteriaScores) {
-        final List<CriterionScore> sortedEntries = TournesolCriterionStyle.sortedByCatalogOrder(
+        final List<CriterionScore> sortedEntries = TournesolCriteria.sortedByCatalogOrder(
                 criteriaScores, CriterionScore::getCriteria);
 
         if (!sortedEntries.isEmpty()) {

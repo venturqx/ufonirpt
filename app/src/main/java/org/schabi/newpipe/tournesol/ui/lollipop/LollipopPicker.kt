@@ -47,11 +47,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.schabi.newpipe.R
 import org.schabi.newpipe.tournesol.CriteriaScore
-import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
-import org.schabi.newpipe.tournesol.ui.CompareCriterion
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 import org.schabi.newpipe.tournesol.ui.LocalCompareScale
-import org.schabi.newpipe.tournesol.ui.criterionDescriptionRes
+import org.schabi.newpipe.tournesol.ui.MAIN_CRITERION
 
 @Composable
 internal fun LollipopPicker(
@@ -66,13 +64,7 @@ internal fun LollipopPicker(
 ) {
     val density = LocalDensity.current
     val hostView = LocalView.current
-    val dimensions = remember {
-        EXTRA_CRITERIA + CompareCriterion(
-            id = MAIN_CRITERION_ID,
-            labelRes = R.string.compare_criteria_largely_recommended,
-            iconRes = R.drawable.logo_small
-        )
-    }
+    val dimensions = remember { EXTRA_CRITERIA + MAIN_CRITERION }
     val bars = dimensions.map { lollipopDimension(it) }
     val currentOnScoreChange by rememberUpdatedState(onScoreChange)
     val currentOnMainScoreChange by rememberUpdatedState(onMainScoreChange)
@@ -291,13 +283,7 @@ internal fun LollipopDescriptionRow(
     activeIndex: Int,
     modifier: Modifier = Modifier
 ) {
-    val dimensions = remember {
-        EXTRA_CRITERIA + CompareCriterion(
-            id = MAIN_CRITERION_ID,
-            labelRes = R.string.compare_criteria_largely_recommended,
-            iconRes = R.drawable.logo_small
-        )
-    }
+    val dimensions = remember { EXTRA_CRITERIA + MAIN_CRITERION }
     if (activeIndex !in dimensions.indices) {
         InitialPromptHeader(
             modifier = modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -319,14 +305,14 @@ internal fun LollipopDescriptionRow(
         Spacer(modifier = Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(criterion.labelRes),
+                text = stringResource(criterion.shortLabelRes),
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, lineHeight = 14.sp),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = stringResource(criterionDescriptionRes(criterion.id)),
+                text = stringResource(criterion.descriptionRes),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 3,

@@ -40,9 +40,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.schabi.newpipe.R
-import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
-import org.schabi.newpipe.tournesol.ui.CompareCriterion
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.MAIN_CRITERION
+import org.schabi.newpipe.tournesol.ui.TournesolCriterion
 import org.schabi.newpipe.tournesol.ui.shadedAccent
 
 internal class LollipopDimension(
@@ -52,10 +52,10 @@ internal class LollipopDimension(
 )
 
 @Composable
-internal fun lollipopDimension(criterion: CompareCriterion): LollipopDimension = LollipopDimension(
+internal fun lollipopDimension(criterion: TournesolCriterion): LollipopDimension = LollipopDimension(
     id = criterion.id,
     painter = painterResource(criterion.iconRes),
-    color = shadedAccent(LOLLIPOP_COLORS[criterion.id] ?: Color.White)
+    color = shadedAccent(Color(criterion.color))
 )
 
 internal class LollipopHeadStyle(
@@ -176,13 +176,13 @@ private val SUBMITTED_BADGE_GREEN = Color(0xFF2EA043)
 
 @Composable
 private fun LollipopHead(
-    criterion: CompareCriterion,
+    criterion: TournesolCriterion,
     state: LollipopHeadState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     scale: Float = 1f
 ) {
-    val label = stringResource(criterion.labelRes)
+    val label = stringResource(criterion.shortLabelRes)
     val dimension = lollipopDimension(criterion)
     val density = LocalDensity.current
     val style = lollipopHeadStyle(LollipopHeadVariant.TAB, scale)
@@ -242,17 +242,10 @@ internal fun LollipopHeadsRow(
     touchedCriteria: Set<String>? = null,
     onHeadClick: ((Int) -> Unit)? = null
 ) {
-    val mainCriterion = remember {
-        CompareCriterion(
-            id = MAIN_CRITERION_ID,
-            labelRes = R.string.compare_criteria_largely_recommended,
-            iconRes = R.drawable.logo_small
-        )
-    }
     // Row order: largely_recommended first, then the 10 extra criteria.
     // LollipopDescriptionRow indexes into (EXTRA_CRITERIA + main), so the
     // main head at row position 0 maps to description index EXTRA_CRITERIA.size.
-    val rowDimensions = remember(mainCriterion) { listOf(mainCriterion) + EXTRA_CRITERIA }
+    val rowDimensions = remember { listOf(MAIN_CRITERION) + EXTRA_CRITERIA }
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         // Each head is 36.dp wide by design. If the screen can't fit that many
         // heads side-by-side, scale them down so they all fit on one line.
@@ -287,16 +280,3 @@ internal fun LollipopHeadsRow(
         }
     }
 }
-
-internal val LOLLIPOP_COLORS = mapOf(
-    "reliability" to Color(0xFF4F77DD),
-    "pedagogy" to Color(0xFFC28BED),
-    "importance" to Color(0xFFDC8A5D),
-    "layman_friendly" to Color(0xFF4BB061),
-    "entertaining_relaxing" to Color(0xFFD8B36D),
-    "engaging" to Color(0xFFDFC642),
-    "diversity_inclusion" to Color(0xFF76C6CB),
-    "better_habits" to Color(0xFF9DD654),
-    "backfire_risk" to Color(0xFFD37A80),
-    "largely_recommended" to Color(0xFFFFCA1D)
-)

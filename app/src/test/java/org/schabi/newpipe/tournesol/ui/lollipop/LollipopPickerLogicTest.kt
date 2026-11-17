@@ -7,12 +7,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.schabi.newpipe.R
 import org.schabi.newpipe.tournesol.MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.SCORE_MAX
 import org.schabi.newpipe.tournesol.SCORE_MIN
-import org.schabi.newpipe.tournesol.ui.CompareCriterion
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
+import org.schabi.newpipe.tournesol.ui.MAIN_CRITERION
 
 class LollipopPickerLogicTest {
     private val delta = 1e-4f
@@ -185,11 +184,7 @@ class LollipopPickerLogicTest {
     }
 
     private class BarHarness {
-        val criteria = EXTRA_CRITERIA + CompareCriterion(
-            id = MAIN_CRITERION_ID,
-            labelRes = R.string.compare_criteria_largely_recommended,
-            iconRes = R.drawable.logo_small
-        )
+        val criteria = EXTRA_CRITERIA + MAIN_CRITERION
         val mainIndex = EXTRA_CRITERIA.size
         val mainChanges = mutableListOf<Int>()
         val extraChanges = mutableListOf<Pair<String, Int>>()
