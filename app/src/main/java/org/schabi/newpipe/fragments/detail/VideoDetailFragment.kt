@@ -115,9 +115,9 @@ import org.schabi.newpipe.tournesol.CompareRepository
 import org.schabi.newpipe.tournesol.CompareScoreStore
 import org.schabi.newpipe.tournesol.TournesolHelper
 import org.schabi.newpipe.tournesol.TournesolScoreCache
-import org.schabi.newpipe.tournesol.ui.RateLaterStore
 import org.schabi.newpipe.tournesol.ui.TournesolFragment
-import org.schabi.newpipe.tournesol.ui.TournesolScoresFragment
+import org.schabi.newpipe.tournesol.ui.compare.RateLaterStore
+import org.schabi.newpipe.tournesol.ui.scores.TournesolScoresFragment
 import org.schabi.newpipe.util.DependentPreferenceHelper
 import org.schabi.newpipe.util.DeviceUtils
 import org.schabi.newpipe.util.ExtractorHelper

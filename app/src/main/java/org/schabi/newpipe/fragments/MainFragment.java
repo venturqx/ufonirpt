@@ -42,7 +42,7 @@ import org.schabi.newpipe.local.playlist.LocalPlaylistFragment;
 import org.schabi.newpipe.settings.tabs.Tab;
 import org.schabi.newpipe.settings.tabs.TabsJsonHelper;
 import org.schabi.newpipe.settings.tabs.TabsManager;
-import org.schabi.newpipe.tournesol.ui.CompareFragment;
+import org.schabi.newpipe.tournesol.ui.compare.CompareFragment;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.ServiceHelper;
 import org.schabi.newpipe.util.ThemeHelper;

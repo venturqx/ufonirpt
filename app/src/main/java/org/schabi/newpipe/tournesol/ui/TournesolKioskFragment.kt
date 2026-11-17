@@ -19,6 +19,7 @@ import org.schabi.newpipe.player.playqueue.KioskPlayQueue
 import org.schabi.newpipe.player.playqueue.PlayQueue
 import org.schabi.newpipe.tournesol.TournesolFilterConfig
 import org.schabi.newpipe.tournesol.TournesolHelper
+import org.schabi.newpipe.tournesol.ui.filter.TournesolFilterController
 import org.schabi.newpipe.util.PlayButtonHelper
 
 class TournesolKioskFragment : KioskFragment(), PlaylistControlViewHolder {

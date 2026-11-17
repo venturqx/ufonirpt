@@ -432,7 +432,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".tournesol.ui.CompareHistoryActivity"
+            android:name=".tournesol.ui.compare.CompareHistoryActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false" />
 

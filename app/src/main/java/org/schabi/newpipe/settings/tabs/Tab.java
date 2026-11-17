@@ -30,8 +30,8 @@ import org.schabi.newpipe.local.feed.FeedFragment;
 import org.schabi.newpipe.local.history.HistoryFragment;
 import org.schabi.newpipe.local.playlist.LocalPlaylistFragment;
 import org.schabi.newpipe.local.subscription.SubscriptionFragment;
-import org.schabi.newpipe.tournesol.ui.CompareFragment;
 import org.schabi.newpipe.tournesol.ui.TournesolKioskFragment;
+import org.schabi.newpipe.tournesol.ui.compare.CompareFragment;
 import org.schabi.newpipe.util.KioskTranslator;
 import org.schabi.newpipe.util.ServiceHelper;
 

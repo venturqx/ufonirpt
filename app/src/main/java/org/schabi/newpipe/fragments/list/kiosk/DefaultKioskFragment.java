@@ -14,7 +14,7 @@ import org.schabi.newpipe.extractor.exceptions.ExtractionException;
 import org.schabi.newpipe.extractor.kiosk.KioskList;
 import org.schabi.newpipe.tournesol.TournesolFilterConfig;
 import org.schabi.newpipe.tournesol.TournesolHelper;
-import org.schabi.newpipe.tournesol.ui.TournesolFilterController;
+import org.schabi.newpipe.tournesol.ui.filter.TournesolFilterController;
 import org.schabi.newpipe.util.KioskTranslator;
 import org.schabi.newpipe.util.ServiceHelper;
 

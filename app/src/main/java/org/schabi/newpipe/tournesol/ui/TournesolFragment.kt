@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import org.schabi.newpipe.R
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.ktx.serializable
+import org.schabi.newpipe.tournesol.ui.compare.CompareFragment
 
 class TournesolFragment : Fragment() {
     private var compareSelected = false
