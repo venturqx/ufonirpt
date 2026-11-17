@@ -55,7 +55,6 @@ import coil3.imageLoader
 import coil3.request.ImageRequest
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.history.model.StreamHistoryEntry
-import org.schabi.newpipe.tournesol.ComparePairSelection
 
 @Composable
 internal fun CompareCompactHistoryOverlay(
@@ -65,12 +64,7 @@ internal fun CompareCompactHistoryOverlay(
     overlay: CompareCompactOverlayState,
     choices: CompareCompactOverlayChoices,
     context: Context,
-    onDropSuggestion: (SuggestionSlot) -> Unit,
-    onNavigateToVideo: ((Int, String, String) -> Unit)?,
-    onPin: (StreamHistoryEntry) -> Unit,
-    onDeleteBookmark: (StreamHistoryEntry) -> Unit,
-    isPairCompared: (ComparePairSelection) -> Boolean,
-    comparisonCountOf: (StreamHistoryEntry) -> Int
+    actions: CompareActions
 ) {
     if (overlay.hasOpened) {
         val density = LocalDensity.current
@@ -113,12 +107,7 @@ internal fun CompareCompactHistoryOverlay(
                         choices = choices,
                         metrics = metrics,
                         context = context,
-                        onDropSuggestion = onDropSuggestion,
-                        onNavigateToVideo = onNavigateToVideo,
-                        onPin = onPin,
-                        onDeleteBookmark = onDeleteBookmark,
-                        isPairCompared = isPairCompared,
-                        comparisonCountOf = comparisonCountOf
+                        actions = actions
                     )
                 }
             }
@@ -135,12 +124,7 @@ private fun CompareCompactHistoryOverlayBody(
     choices: CompareCompactOverlayChoices,
     metrics: CompareCompactOverlayGridMetrics,
     context: Context,
-    onDropSuggestion: (SuggestionSlot) -> Unit,
-    onNavigateToVideo: ((Int, String, String) -> Unit)?,
-    onPin: (StreamHistoryEntry) -> Unit,
-    onDeleteBookmark: (StreamHistoryEntry) -> Unit,
-    isPairCompared: (ComparePairSelection) -> Boolean,
-    comparisonCountOf: (StreamHistoryEntry) -> Int
+    actions: CompareActions
 ) {
     val overlayEntries = choices.entries
     val accentColor = compactAccent(overlay.target)
@@ -155,7 +139,7 @@ private fun CompareCompactHistoryOverlayBody(
             }
         }
         val isEntryCompared: (StreamHistoryEntry) -> Boolean = { entry ->
-            overlayCandidatePair(overlay.target, entry, pair)?.let(isPairCompared) == true
+            overlayCandidatePair(overlay.target, entry, pair)?.let(actions.isPairCompared) == true
         }
         val overlayOther = if (overlay.target == OverlayTarget.RIGHT) {
             pair.left.suggested to pair.left.selected
@@ -236,13 +220,13 @@ private fun CompareCompactHistoryOverlayBody(
                 page = page,
                 metrics = metrics,
                 isEntryCompared = isEntryCompared,
-                comparisonCountOf = comparisonCountOf,
+                comparisonCountOf = actions.comparisonCountOf,
                 onPick = { absoluteIndex ->
-                    pickOverlayEntry(absoluteIndex, overlay, selection, onDropSuggestion)
+                    pickOverlayEntry(absoluteIndex, overlay, selection, actions.onDropSuggestion)
                 },
-                onPin = onPin,
-                onDeleteBookmark = onDeleteBookmark,
-                onNavigateToVideo = onNavigateToVideo,
+                onPin = actions.onPin,
+                onDeleteBookmark = actions.onDeleteBookmark,
+                onNavigateToVideo = actions.onNavigateToVideo,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)

@@ -51,6 +51,7 @@ class CompareFragment : Fragment() {
         if (startRequested) {
             startController()
         }
+        val actions = compareActions()
         return ComposeView(requireContext()).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -60,40 +61,9 @@ class CompareFragment : Fragment() {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 AppTheme {
-                    val onExtraScoreChange = { criteria: String, value: Int ->
-                        uiState.updateExtraScore(criteria, value)
-                    }
                     CompareCompactScreen(
                         state = uiState,
-                        onScoreChange = { uiState.score = it },
-                        onExtraScoreChange = onExtraScoreChange,
-                        onSubmitCriterion = { criterionId, value, onSuccess ->
-                            controller.submitter.submitCriterion(criterionId, value, onSuccess)
-                        },
-                        onSubmitExtrasBatch = { criteriaScores, onSuccess ->
-                            controller.submitter.submitExtras(criteriaScores, onSuccess)
-                        },
-                        onPairSelectionChange = { selection ->
-                            controller.submitter.selectPair(selection)
-                        },
-                        onDismissRecommendations = { controller.recommendations.dismiss() },
-                        onDismissLogin = { controller.login.dismiss() },
-                        onShowLogin = { controller.login.show() },
-                        onRegister = { openRegisterPage() },
-                        onLogin = { username, password -> controller.login.submit(username, password) },
-                        onNavigateToVideo = { serviceId, url, title ->
-                            navigateToVideo(serviceId, url, title)
-                        },
-                        onRandomizeLeft = { controller.suggestions.randomize(SuggestionSlot.LEFT) },
-                        onRandomizeRight = { controller.suggestions.randomize(SuggestionSlot.RIGHT) },
-                        onDropSuggestion = { slot -> controller.suggestions.drop(slot) },
-                        onPin = { entry -> controller.pin(entry) },
-                        onSetNote = { entry, note -> controller.setNote(entry, note) },
-                        onDeleteBookmark = { entry -> controller.deleteBookmark(entry) },
-                        isPairCompared = { selection -> controller.isCompared(selection) },
-                        comparisonCountOf = { entry -> controller.comparisonCount(entry) },
-                        onRetryPair = { controller.fillPair() },
-                        onRetryRecommendations = { controller.recommendations.open() },
+                        actions = actions,
                         showGreeting = currentVideo == null,
                         reserveMiniPlayerSpace = !embedInDetail,
                         externalScroll = externalScroll,
@@ -110,6 +80,34 @@ class CompareFragment : Fragment() {
             }
         }
     }
+
+    private fun compareActions() = CompareActions(
+        onScoreChange = { uiState.score = it },
+        onExtraScoreChange = { criteria, value -> uiState.updateExtraScore(criteria, value) },
+        onSubmitCriterion = { criterionId, value, onSuccess ->
+            controller.submitter.submitCriterion(criterionId, value, onSuccess)
+        },
+        onSubmitExtrasBatch = { criteriaScores, onSuccess ->
+            controller.submitter.submitExtras(criteriaScores, onSuccess)
+        },
+        onPairSelectionChange = { selection -> controller.submitter.selectPair(selection) },
+        onDismissRecommendations = { controller.recommendations.dismiss() },
+        onDismissLogin = { controller.login.dismiss() },
+        onShowLogin = { controller.login.show() },
+        onRegister = { openRegisterPage() },
+        onLogin = { username, password -> controller.login.submit(username, password) },
+        onNavigateToVideo = { serviceId, url, title -> navigateToVideo(serviceId, url, title) },
+        onRandomizeLeft = { controller.suggestions.randomize(SuggestionSlot.LEFT) },
+        onRandomizeRight = { controller.suggestions.randomize(SuggestionSlot.RIGHT) },
+        onDropSuggestion = { slot -> controller.suggestions.drop(slot) },
+        onPin = { entry -> controller.pin(entry) },
+        onSetNote = { entry, note -> controller.setNote(entry, note) },
+        onDeleteBookmark = { entry -> controller.deleteBookmark(entry) },
+        isPairCompared = { selection -> controller.isCompared(selection) },
+        comparisonCountOf = { entry -> controller.comparisonCount(entry) },
+        onRetryPair = { controller.fillPair() },
+        onRetryRecommendations = { controller.recommendations.open() }
+    )
 
     fun requestStart() {
         startRequested = true

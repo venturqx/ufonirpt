@@ -42,21 +42,22 @@ class CompareCompactScreenRestoreTest {
         repeatCount = 0
     )
 
+    private val actions = CompareActions(
+        onScoreChange = { state.score = it },
+        onExtraScoreChange = { criteria, value -> state.updateExtraScore(criteria, value) },
+        onSubmitCriterion = { _, _, _ -> },
+        onSubmitExtrasBatch = { _, _ -> },
+        onPairSelectionChange = { selection = it },
+        onDismissRecommendations = {},
+        onDismissLogin = {},
+        onShowLogin = {},
+        onRegister = {},
+        onLogin = { _, _ -> }
+    )
+
     @Composable
     private fun Screen() {
-        CompareCompactScreen(
-            state = state,
-            onScoreChange = { state.score = it },
-            onExtraScoreChange = { criteria, value -> state.updateExtraScore(criteria, value) },
-            onSubmitCriterion = { _, _, _ -> },
-            onSubmitExtrasBatch = { _, _ -> },
-            onPairSelectionChange = { selection = it },
-            onDismissRecommendations = {},
-            onDismissLogin = {},
-            onShowLogin = {},
-            onRegister = {},
-            onLogin = { _, _ -> }
-        )
+        CompareCompactScreen(state = state, actions = actions)
     }
 
     private fun showHistory(value: CompareHistoryState) {

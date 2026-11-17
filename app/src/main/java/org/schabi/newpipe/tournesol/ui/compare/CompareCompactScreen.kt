@@ -37,11 +37,9 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.schabi.newpipe.R
-import org.schabi.newpipe.database.history.model.StreamHistoryEntry
 import org.schabi.newpipe.tournesol.COMPACT_MAIN_CRITERION_ID
 import org.schabi.newpipe.tournesol.ComparePairSelection
 import org.schabi.newpipe.tournesol.CompareRepository
-import org.schabi.newpipe.tournesol.CriteriaScore
 import org.schabi.newpipe.tournesol.ui.CompareCriterion
 import org.schabi.newpipe.tournesol.ui.EXTRA_CRITERIA
 import org.schabi.newpipe.tournesol.ui.LocalCompareScale
@@ -59,27 +57,7 @@ private val COMPACT_DIMENSIONS = listOf(
 @Composable
 internal fun CompareCompactScreen(
     state: CompareUiState,
-    onScoreChange: (Int) -> Unit,
-    onExtraScoreChange: (String, Int) -> Unit,
-    onSubmitCriterion: (String, Int, () -> Unit) -> Unit,
-    onSubmitExtrasBatch: (List<CriteriaScore>, () -> Unit) -> Unit,
-    onPairSelectionChange: (ComparePairSelection?) -> Unit,
-    onDismissRecommendations: () -> Unit,
-    onDismissLogin: () -> Unit,
-    onShowLogin: () -> Unit,
-    onRegister: () -> Unit,
-    onLogin: (String, String) -> Unit,
-    onNavigateToVideo: ((Int, String, String) -> Unit)? = null,
-    onRandomizeLeft: () -> Unit = {},
-    onRandomizeRight: () -> Unit = {},
-    onDropSuggestion: (SuggestionSlot) -> Unit = {},
-    onPin: (StreamHistoryEntry) -> Unit = {},
-    onSetNote: (StreamHistoryEntry, String) -> Unit = { _, _ -> },
-    onDeleteBookmark: (StreamHistoryEntry) -> Unit = {},
-    isPairCompared: (ComparePairSelection) -> Boolean = { false },
-    comparisonCountOf: (StreamHistoryEntry) -> Int = { 0 },
-    onRetryPair: () -> Unit = {},
-    onRetryRecommendations: () -> Unit = {},
+    actions: CompareActions,
     showGreeting: Boolean = true,
     reserveMiniPlayerSpace: Boolean = true,
     externalScroll: Boolean = false,
@@ -127,9 +105,7 @@ internal fun CompareCompactScreen(
         selection = selection,
         overlay = overlay,
         overlayEntryCount = overlayEntries.size,
-        onScoreChange = onScoreChange,
-        onExtraScoreChange = onExtraScoreChange,
-        onPairSelectionChange = onPairSelectionChange
+        actions = actions
     )
     LaunchedEffect(screenStatus) {
         if (screenStatus != CompareScreenStatus.Ready) {
@@ -149,12 +125,7 @@ internal fun CompareCompactScreen(
                 overlay = overlay,
                 choices = overlayChoices,
                 context = context,
-                onDropSuggestion = onDropSuggestion,
-                onNavigateToVideo = onNavigateToVideo,
-                onPin = onPin,
-                onDeleteBookmark = onDeleteBookmark,
-                isPairCompared = isPairCompared,
-                comparisonCountOf = comparisonCountOf
+                actions = actions
             )
         }
     ) { wideLayout ->
@@ -167,8 +138,8 @@ internal fun CompareCompactScreen(
                         comparisonCount = state.comparisonCount,
                         weeklyComparisons = state.weeklyComparisons,
                         dailyComparisons = state.dailyComparisons,
-                        onLogin = onShowLogin,
-                        onRegister = onRegister
+                        onLogin = actions.onShowLogin,
+                        onRegister = actions.onRegister
                     )
                 }
             },
@@ -180,10 +151,7 @@ internal fun CompareCompactScreen(
                     isDraggingLeft = isDraggingLeft,
                     isDraggingRight = isDraggingRight,
                     playingPulse = playingPulse,
-                    onNavigateToVideo = onNavigateToVideo,
-                    onRandomizeLeft = onRandomizeLeft,
-                    onRandomizeRight = onRandomizeRight,
-                    onDropSuggestion = onDropSuggestion
+                    actions = actions
                 )
             },
             ratingSection = {
@@ -193,11 +161,7 @@ internal fun CompareCompactScreen(
                     pairKey = pair.selection,
                     pickerDragScore = pickerDragScore,
                     showDescription = !embedInDetail,
-                    onRetryPair = onRetryPair,
-                    onScoreChange = onScoreChange,
-                    onExtraScoreChange = onExtraScoreChange,
-                    onSubmitCriterion = onSubmitCriterion,
-                    onSubmitExtrasBatch = onSubmitExtrasBatch
+                    actions = actions
                 )
             }
         )
@@ -207,12 +171,7 @@ internal fun CompareCompactScreen(
     CompareCompactDialogs(
         state = state,
         overlay = overlay,
-        onSetNote = onSetNote,
-        onRetryRecommendations = onRetryRecommendations,
-        onDismissRecommendations = onDismissRecommendations,
-        onDismissLogin = onDismissLogin,
-        onRegister = onRegister,
-        onLogin = onLogin
+        actions = actions
     )
 }
 
@@ -223,9 +182,7 @@ private fun CompareCompactEffects(
     selection: CompareCompactSelectionState,
     overlay: CompareCompactOverlayState,
     overlayEntryCount: Int,
-    onScoreChange: (Int) -> Unit,
-    onExtraScoreChange: (String, Int) -> Unit,
-    onPairSelectionChange: (ComparePairSelection?) -> Unit
+    actions: CompareActions
 ) {
     val leftEntries = pair.left.entries
     val rightEntries = pair.right.entries
@@ -265,10 +222,10 @@ private fun CompareCompactEffects(
         if (hasChanged) {
             lastLeftStreamId = leftStreamId
             lastRightStreamId = rightStreamId
-            onScoreChange(0)
+            actions.onScoreChange(0)
             COMPACT_DIMENSIONS.forEach { criterion ->
                 if (criterion.id != COMPACT_MAIN_CRITERION_ID) {
-                    onExtraScoreChange(criterion.id, 0)
+                    actions.onExtraScoreChange(criterion.id, 0)
                 }
             }
         }
@@ -277,7 +234,7 @@ private fun CompareCompactEffects(
         overlay.keepInRange(overlayEntryCount, overlayPageSize)
     }
     LaunchedEffect(currentPairSelection) {
-        onPairSelectionChange(currentPairSelection)
+        actions.onPairSelectionChange(currentPairSelection)
     }
 }
 
@@ -399,14 +356,10 @@ private fun CompareCompactRatingSection(
     pairKey: ComparePairSelection?,
     pickerDragScore: MutableState<Int?>,
     showDescription: Boolean,
-    onRetryPair: () -> Unit,
-    onScoreChange: (Int) -> Unit,
-    onExtraScoreChange: (String, Int) -> Unit,
-    onSubmitCriterion: (String, Int, () -> Unit) -> Unit,
-    onSubmitExtrasBatch: (List<CriteriaScore>, () -> Unit) -> Unit
+    actions: CompareActions
 ) {
     if (screenStatus != CompareScreenStatus.Ready) {
-        CompareStatusPanel(status = screenStatus, onRetry = onRetryPair)
+        CompareStatusPanel(status = screenStatus, onRetry = actions.onRetryPair)
         return
     }
 
@@ -437,9 +390,9 @@ private fun CompareCompactRatingSection(
             LollipopPickerWithIntro(
                 pairKey = pairKey,
                 scores = state.extraScores,
-                onScoreChange = onExtraScoreChange,
+                onScoreChange = actions.onExtraScoreChange,
                 mainScore = state.score,
-                onMainScoreChange = onScoreChange,
+                onMainScoreChange = actions.onScoreChange,
                 mainSubmitted = state.submitted,
                 submitInProgress = state.submitInProgress,
                 modifier = Modifier
@@ -448,8 +401,8 @@ private fun CompareCompactRatingSection(
                 hoistedDragScore = pickerDragScore,
                 progress = state.picker,
                 showDescription = showDescription,
-                onSubmit1Request = onSubmitCriterion,
-                onSubmitExtrasBatch = onSubmitExtrasBatch
+                onSubmit1Request = actions.onSubmitCriterion,
+                onSubmitExtrasBatch = actions.onSubmitExtrasBatch
             )
         }
     }
@@ -459,12 +412,7 @@ private fun CompareCompactRatingSection(
 private fun CompareCompactDialogs(
     state: CompareUiState,
     overlay: CompareCompactOverlayState,
-    onSetNote: (StreamHistoryEntry, String) -> Unit,
-    onRetryRecommendations: () -> Unit,
-    onDismissRecommendations: () -> Unit,
-    onDismissLogin: () -> Unit,
-    onRegister: () -> Unit,
-    onLogin: (String, String) -> Unit
+    actions: CompareActions
 ) {
     overlay.noteDialogEntry?.let { entry ->
         RateLaterNoteDialog(
@@ -473,7 +421,7 @@ private fun CompareCompactDialogs(
             accentColor = compactAccent(overlay.target),
             onDismiss = { overlay.noteDialogEntry = null },
             onConfirm = { note ->
-                onSetNote(entry, note)
+                actions.onSetNote(entry, note)
                 overlay.noteDialogEntry = null
             }
         )
@@ -486,8 +434,8 @@ private fun CompareCompactDialogs(
             totalCount = comparisons.totalCount,
             isLoading = comparisons == CompareRecommendations.Loading,
             errorMessage = (comparisons as? CompareRecommendations.Failed)?.message?.resolve(),
-            onRetry = onRetryRecommendations,
-            onDismiss = onDismissRecommendations
+            onRetry = actions.onRetryRecommendations,
+            onDismiss = actions.onDismissRecommendations
         )
     }
 
@@ -496,9 +444,9 @@ private fun CompareCompactDialogs(
         TournesolLoginDialog(
             inProgress = login == CompareLoginState.Submitting,
             errorMessage = (login as? CompareLoginState.Open)?.error?.resolve(),
-            onDismiss = onDismissLogin,
-            onRegister = onRegister,
-            onLogin = onLogin
+            onDismiss = actions.onDismissLogin,
+            onRegister = actions.onRegister,
+            onLogin = actions.onLogin
         )
     }
 }

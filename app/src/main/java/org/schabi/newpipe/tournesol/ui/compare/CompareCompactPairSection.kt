@@ -162,10 +162,7 @@ internal fun CompareCompactPairSection(
     isDraggingLeft: State<Boolean>,
     isDraggingRight: State<Boolean>,
     playingPulse: State<Float>?,
-    onNavigateToVideo: ((Int, String, String) -> Unit)?,
-    onRandomizeLeft: () -> Unit,
-    onRandomizeRight: () -> Unit,
-    onDropSuggestion: (SuggestionSlot) -> Unit
+    actions: CompareActions
 ) {
     val scale = LocalCompareScale.current
     val left = pair.left
@@ -195,15 +192,15 @@ internal fun CompareCompactPairSection(
                                 side = left,
                                 other = right,
                                 selection = selection,
-                                onRandomizeSuggestion = onRandomizeLeft,
-                                onDropSuggestion = onDropSuggestion
+                                onRandomizeSuggestion = actions.onRandomizeLeft,
+                                onDropSuggestion = actions.onDropSuggestion
                             )
                             CompareCompactThumbnail(
                                 side = left,
                                 dragging = isDraggingLeft.value,
                                 playingPulse = playingPulse,
                                 onClick = { openHistoryOverlay(left) },
-                                onLongClick = { openCompactSideVideo(left, onNavigateToVideo) },
+                                onLongClick = { openCompactSideVideo(left, actions.onNavigateToVideo) },
                                 modifier = Modifier.weight(1f)
                             )
                         } else {
@@ -226,15 +223,15 @@ internal fun CompareCompactPairSection(
                                 dragging = isDraggingRight.value,
                                 playingPulse = playingPulse,
                                 onClick = { openHistoryOverlay(right) },
-                                onLongClick = { openCompactSideVideo(right, onNavigateToVideo) },
+                                onLongClick = { openCompactSideVideo(right, actions.onNavigateToVideo) },
                                 modifier = Modifier.weight(1f)
                             )
                             CompareCompactStepButtons(
                                 side = right,
                                 other = left,
                                 selection = selection,
-                                onRandomizeSuggestion = onRandomizeRight,
-                                onDropSuggestion = onDropSuggestion
+                                onRandomizeSuggestion = actions.onRandomizeRight,
+                                onDropSuggestion = actions.onDropSuggestion
                             )
                         } else {
                             Spacer(modifier = Modifier.weight(1f))
@@ -249,13 +246,13 @@ internal fun CompareCompactPairSection(
                 CompareCompactSideLabel(
                     side = left,
                     onClick = { openHistoryOverlay(left) },
-                    onLongClick = { openCompactSideVideo(left, onNavigateToVideo) },
+                    onLongClick = { openCompactSideVideo(left, actions.onNavigateToVideo) },
                     modifier = Modifier.weight(1f)
                 )
                 CompareCompactSideLabel(
                     side = right,
                     onClick = { openHistoryOverlay(right) },
-                    onLongClick = { openCompactSideVideo(right, onNavigateToVideo) },
+                    onLongClick = { openCompactSideVideo(right, actions.onNavigateToVideo) },
                     modifier = Modifier.weight(1f)
                 )
             }
