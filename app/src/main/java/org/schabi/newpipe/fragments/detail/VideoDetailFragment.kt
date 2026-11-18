@@ -17,7 +17,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.text.InputType
 import android.util.DisplayMetrics
 import android.util.Log
 import android.util.TypedValue
@@ -59,7 +58,6 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import java.time.OffsetDateTime
 import java.util.LinkedList
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
@@ -68,7 +66,6 @@ import kotlin.math.min
 import org.schabi.newpipe.App
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.stream.model.StreamEntity
-import org.schabi.newpipe.databinding.DialogEditTextBinding
 import org.schabi.newpipe.databinding.FragmentVideoDetailBinding
 import org.schabi.newpipe.download.DownloadDialog
 import org.schabi.newpipe.error.ErrorInfo
@@ -111,12 +108,10 @@ import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import org.schabi.newpipe.player.ui.MainPlayerUi
 import org.schabi.newpipe.player.ui.VideoPlayerUi
 import org.schabi.newpipe.settings.tabs.TabsJsonHelper
-import org.schabi.newpipe.tournesol.CompareRepository
-import org.schabi.newpipe.tournesol.CompareScoreStore
 import org.schabi.newpipe.tournesol.TournesolHelper
 import org.schabi.newpipe.tournesol.TournesolScoreCache
 import org.schabi.newpipe.tournesol.ui.TournesolFragment
-import org.schabi.newpipe.tournesol.ui.compare.RateLaterStore
+import org.schabi.newpipe.tournesol.ui.detail.RateLaterButtons
 import org.schabi.newpipe.tournesol.ui.scores.TournesolScoresFragment
 import org.schabi.newpipe.util.DependentPreferenceHelper
 import org.schabi.newpipe.util.DeviceUtils
@@ -306,13 +301,11 @@ class VideoDetailFragment :
         setupBroadcastReceiver()
 
         disposables.add(
-            RateLaterStore.shared(activity).changes()
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe {
-                    if (nullableBinding != null) {
-                        currentInfo?.let(::updateRateLaterButton)
-                    }
+            RateLaterButtons.observeChanges(activity) {
+                if (nullableBinding != null) {
+                    currentInfo?.let(::updateRateLaterButtons)
                 }
+            }
         )
 
         settingsContentObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -493,8 +486,10 @@ class VideoDetailFragment :
                 }
             }
         )
-        binding.detailControlsRateLater.setOnClickListener(makeOnClickListener(::toggleRateLater))
-        binding.detailControlsNote.setOnClickListener(makeOnClickListener { showRateLaterNoteDialog(it, false) })
+        binding.detailControlsRateLater.setOnClickListener(makeOnClickListener { RateLaterButtons.toggle(activity, it) })
+        binding.detailControlsNote.setOnClickListener(
+            makeOnClickListener { RateLaterButtons.showNoteDialog(activity, it, bookmark = false) }
+        )
         binding.detailControlsDownload.setOnClickListener {
             if (checkStoragePermissions(activity, PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE)) {
                 openDownloadDialog()
@@ -589,7 +584,7 @@ class VideoDetailFragment :
             }
         )
         binding.detailControlsRateLater.setOnLongClickListener(
-            makeOnLongClickListener { showRateLaterNoteDialog(it, true) }
+            makeOnLongClickListener { RateLaterButtons.showNoteDialog(activity, it, bookmark = true) }
         )
 
         val overlayListener = makeOnLongClickListener { info ->
@@ -1818,7 +1813,7 @@ class VideoDetailFragment :
         }
 
         binding.detailControlsDownload.isVisible = !StreamTypeUtil.isLiveStream(info.streamType)
-        updateRateLaterButton(info)
+        updateRateLaterButtons(info)
 
         val hasAudioStreams = info.videoStreams.isNotEmpty() || info.audioStreams.isNotEmpty()
         binding.detailControlsBackground.isVisible = hasAudioStreams
@@ -1830,60 +1825,8 @@ class VideoDetailFragment :
         )
     }
 
-    private fun updateRateLaterButton(info: StreamInfo) {
-        val uid = CompareRepository.buildTournesolUid(info.url, info.serviceId)
-        val button = binding.detailControlsRateLater
-        val store = RateLaterStore.shared(activity)
-        val compared = uid != null && CompareScoreStore.shared(activity).hasComparisonWith(uid)
-        button.isVisible = uid != null && (!compared || store.isBookmarked(uid))
-        if (uid != null) {
-            val filled = if (compared) store.isBookmarked(uid) else store.isFlagged(uid)
-            val icon = if (filled) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border
-            button.setCompoundDrawablesWithIntrinsicBounds(0, icon, 0, 0)
-        }
-        binding.detailControlsNote.isVisible = uid != null
-        if (uid != null) {
-            val noteIcon = if (store.noteOf(uid).isBlank()) R.drawable.ic_note_add else R.drawable.ic_edit_note
-            binding.detailControlsNote.setCompoundDrawablesWithIntrinsicBounds(0, noteIcon, 0, 0)
-        }
-    }
-
-    private fun toggleRateLater(info: StreamInfo) {
-        val uid = CompareRepository.buildTournesolUid(info.url, info.serviceId) ?: return
-        val store = RateLaterStore.shared(activity)
-        if (CompareScoreStore.shared(activity).hasComparisonWith(uid)) {
-            store.delete(uid)
-        } else if (store.isFlagged(uid)) {
-            store.unflag(uid)
-        } else {
-            store.flag(uid, StreamEntity(info), OffsetDateTime.now())
-        }
-    }
-
-    private fun showRateLaterNoteDialog(info: StreamInfo, bookmark: Boolean) {
-        val uid = CompareRepository.buildTournesolUid(info.url, info.serviceId) ?: return
-        val store = RateLaterStore.shared(activity)
-        val dialogBinding = DialogEditTextBinding.inflate(layoutInflater)
-        dialogBinding.dialogEditText.maxLines = 4
-        dialogBinding.dialogEditText.inputType = InputType.TYPE_CLASS_TEXT or
-            InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
-            InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        dialogBinding.dialogEditText.setHint(R.string.rate_later_note_hint)
-        dialogBinding.dialogEditText.setText(store.noteOf(uid))
-        dialogBinding.dialogEditText.setSelection(dialogBinding.dialogEditText.text?.length ?: 0)
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.rate_later_note)
-            .setView(dialogBinding.root)
-            .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.ok) { _, _ ->
-                val note = dialogBinding.dialogEditText.text?.toString().orEmpty().trim()
-                if (bookmark) {
-                    store.flag(uid, StreamEntity(info), OffsetDateTime.now(), note)
-                } else {
-                    store.setNote(uid, StreamEntity(info), OffsetDateTime.now(), note, bookmark = false)
-                }
-            }
-            .show()
+    private fun updateRateLaterButtons(info: StreamInfo) {
+        RateLaterButtons.update(binding.detailControlsRateLater, binding.detailControlsNote, info)
     }
 
     fun updateTournesolDetailIcon(hasInsufficientReason: Boolean, score: Long) {
