@@ -1,11 +1,11 @@
-package org.schabi.newpipe.fragments.detail
+package org.schabi.newpipe.tournesol.ui.detail
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.schabi.newpipe.fragments.detail.AppBarChildLimit.Collapsible
-import org.schabi.newpipe.fragments.detail.AppBarChildLimit.Pinned
-import org.schabi.newpipe.fragments.detail.AppBarChildLimit.ScrollsAway
+import org.schabi.newpipe.tournesol.ui.detail.AppBarChildLimit.Collapsible
+import org.schabi.newpipe.tournesol.ui.detail.AppBarChildLimit.Pinned
+import org.schabi.newpipe.tournesol.ui.detail.AppBarChildLimit.ScrollsAway
 
 class CompareAppBarLimitsTest {
 

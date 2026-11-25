@@ -42,7 +42,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.core.os.postDelayed
-import androidx.core.view.children
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.preference.PreferenceManager
@@ -111,6 +110,7 @@ import org.schabi.newpipe.settings.tabs.TabsJsonHelper
 import org.schabi.newpipe.tournesol.TournesolHelper
 import org.schabi.newpipe.tournesol.TournesolScoreCache
 import org.schabi.newpipe.tournesol.ui.TournesolFragment
+import org.schabi.newpipe.tournesol.ui.detail.CompareAppBar
 import org.schabi.newpipe.tournesol.ui.detail.RateLaterButtons
 import org.schabi.newpipe.tournesol.ui.scores.TournesolScoresFragment
 import org.schabi.newpipe.util.DependentPreferenceHelper
@@ -972,64 +972,8 @@ class VideoDetailFragment :
         }
     }
 
-    /**
-     * Adjust the AppBar's collapse range when the compare tab is active.
-     * The allowed collapse equals the content overflow (content height minus
-     * the visible area when the AppBar is fully expanded). AppBarLayout ends
-     * its scroll range at the first child with
-     * [AppBarLayout.LayoutParams.SCROLL_FLAG_EXIT_UNTIL_COLLAPSED], so only the
-     * child where the overflow budget runs out gets that flag, with a
-     * `minHeight` that limits how far it can collapse. If there is no overflow
-     * the child is pinned.
-     */
     private fun applyCompareAppBarLimits() {
-        val appBar = binding.appBarLayout
-        val children = appBar.children.filter { it.layoutParams is AppBarLayout.LayoutParams }.toList()
-        val limits = compareAppBarLimits(
-            contentHeight = compareContentHeightPx,
-            visibleHeight = binding.detailMainContent.height - appBar.height,
-            childHeights = children.map { it.height }
-        ) ?: return
-
-        children.zip(limits).forEach { (child, limit) ->
-            when (limit) {
-                AppBarChildLimit.Pinned -> setAppBarChildScroll(child, 0, 0)
-
-                AppBarChildLimit.ScrollsAway -> setAppBarChildScroll(
-                    child,
-                    AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL,
-                    0
-                )
-
-                is AppBarChildLimit.Collapsible -> setAppBarChildScroll(
-                    child,
-                    AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or
-                        AppBarLayout.LayoutParams.SCROLL_FLAG_EXIT_UNTIL_COLLAPSED,
-                    limit.minimumHeight
-                )
-            }
-        }
-    }
-
-    private fun setAppBarChildScroll(child: View, scrollFlags: Int, minimumHeight: Int) {
-        val lp = child.layoutParams as? AppBarLayout.LayoutParams ?: return
-        if (child.minimumHeight != minimumHeight) {
-            child.minimumHeight = minimumHeight
-        }
-        if (lp.scrollFlags != scrollFlags) {
-            lp.scrollFlags = scrollFlags
-            child.layoutParams = lp
-        }
-    }
-
-    /**
-     * Restore standard scroll flags on all AppBar children (used when
-     * leaving the compare tab).
-     */
-    private fun restoreAppBarScrollFlags() {
-        for (child in binding.appBarLayout.children) {
-            setAppBarChildScroll(child, AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL, 0)
-        }
+        CompareAppBar.applyLimits(binding.appBarLayout, binding.detailMainContent.height, compareContentHeightPx)
     }
 
     /**
@@ -1046,7 +990,7 @@ class VideoDetailFragment :
             binding.appBarLayout.setExpanded(true, true)
             applyCompareAppBarLimits()
         } else {
-            restoreAppBarScrollFlags()
+            CompareAppBar.restore(binding.appBarLayout)
         }
     }
 
