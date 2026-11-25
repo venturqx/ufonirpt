@@ -20,7 +20,6 @@ import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.StreamingService;
 import org.schabi.newpipe.extractor.exceptions.ExtractionException;
 import org.schabi.newpipe.fragments.BlankFragment;
-import org.schabi.newpipe.fragments.manifesto.ManifestoFragment;
 import org.schabi.newpipe.fragments.list.channel.ChannelFragment;
 import org.schabi.newpipe.fragments.list.kiosk.DefaultKioskFragment;
 import org.schabi.newpipe.fragments.list.kiosk.KioskFragment;
@@ -30,8 +29,6 @@ import org.schabi.newpipe.local.feed.FeedFragment;
 import org.schabi.newpipe.local.history.HistoryFragment;
 import org.schabi.newpipe.local.playlist.LocalPlaylistFragment;
 import org.schabi.newpipe.local.subscription.SubscriptionFragment;
-import org.schabi.newpipe.tournesol.ui.TournesolKioskFragment;
-import org.schabi.newpipe.tournesol.ui.compare.CompareFragment;
 import org.schabi.newpipe.util.KioskTranslator;
 import org.schabi.newpipe.util.ServiceHelper;
 
@@ -99,18 +96,6 @@ public abstract class Tab {
                     return new PlaylistTab(jsonObject);
                 case FEEDGROUP:
                     return new FeedGroupTab(jsonObject);
-                case TRENDING_GAMING:
-                case TRENDING_MUSIC:
-                case TRENDING_MOVIES:
-                case TRENDING_PODCASTS:
-                case TOURNESOL:
-                case LIVE:
-                    // These are static tabs, no JSON data needed to reconstruct them
-                    // beyond their ID which maps to the Type.
-                    // However, 'from' logic usually returns a new instance from JSON.
-                    // Since these tabs don't store extra state in JSON (unlike KioskTab which
-                    // stores serviceId/kioskId), we can just return the default instance.
-                    return type.getTab();
             }
         }
 
@@ -555,96 +540,6 @@ public abstract class Tab {
                         UserAction.REQUESTED_KIOSK, "Loading default kiosk for selected service"));
             }
             return kioskId;
-        }
-    }
-
-    public static class SpecificKioskTab extends Tab {
-        private final int id;
-        private final String kioskId;
-
-        public SpecificKioskTab(final int id, final String kioskId) {
-            this.id = id;
-            this.kioskId = kioskId;
-        }
-
-        @Override
-        public int getTabId() {
-            return id;
-        }
-
-        @Override
-        public String getTabName(final Context context) {
-            return KioskTranslator.getTranslatedKioskName(kioskId, context);
-        }
-
-        @DrawableRes
-        @Override
-        public int getTabIconRes(final Context context) {
-            return KioskTranslator.getKioskIcon(kioskId);
-        }
-
-        @Override
-        public Fragment getFragment(final Context context) throws ExtractionException {
-            int serviceId = 0; // YouTube
-            try {
-                serviceId = org.schabi.newpipe.extractor.ServiceList.YouTube.getServiceId();
-            } catch (final Exception e) {
-                // fallback
-            }
-            if ("Tournesol".equalsIgnoreCase(kioskId)) {
-                return TournesolKioskFragment.getInstance(serviceId, kioskId);
-            }
-            return KioskFragment.getInstance(serviceId, kioskId);
-        }
-    }
-
-    public static class CompareTab extends Tab {
-        public static final int ID = 26;
-
-        @Override
-        public int getTabId() {
-            return ID;
-        }
-
-        @Override
-        public String getTabName(final Context context) {
-            return context.getString(R.string.compare_title);
-        }
-
-        @DrawableRes
-        @Override
-        public int getTabIconRes(final Context context) {
-            return R.drawable.ic_shuffle;
-        }
-
-        @Override
-        public Fragment getFragment(final Context context) {
-            return CompareFragment.getInstance(null);
-        }
-    }
-
-    public static class ManifestoTab extends Tab {
-        public static final int ID = 27;
-
-        @Override
-        public int getTabId() {
-            return ID;
-        }
-
-        @Override
-        public String getTabName(final Context context) {
-            return context.getString(R.string.manifesto_tab_description);
-        }
-
-        @DrawableRes
-        @Override
-        public int getTabIconRes(final Context context) {
-            return R.drawable.ic_campaign;
-        }
-
-        @Override
-        public Fragment getFragment(final Context context) {
-            return new ManifestoFragment();
         }
     }
 
