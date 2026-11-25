@@ -78,11 +78,7 @@ import org.schabi.newpipe.player.helper.PlayerHolder;
 import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.settings.UpdateSettingsFragment;
 import org.schabi.newpipe.settings.migration.MigrationManager;
-import org.schabi.newpipe.tournesol.CompareConstantsKt;
-import org.schabi.newpipe.tournesol.TournesolAuthManager;
-import org.schabi.newpipe.tournesol.TournesolProfile;
-import org.schabi.newpipe.tournesol.ui.compare.CompareHistoryActivity;
-import org.schabi.newpipe.tournesol.ui.login.TournesolLoginDialog;
+import org.schabi.newpipe.tournesol.ui.login.DrawerProfileHeader;
 import org.schabi.newpipe.util.Constants;
 import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.KioskTranslator;
@@ -104,9 +100,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.disposables.Disposable;
-
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
     @SuppressWarnings("ConstantConditions")
@@ -114,7 +107,7 @@ public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding mainBinding;
     private DrawerHeaderBinding drawerHeaderBinding;
-    private Disposable profileHeaderDisposable;
+    private DrawerProfileHeader profileHeader;
     private DrawerLayoutBinding drawerLayoutBinding;
     private ToolbarLayoutBinding toolbarLayoutBinding;
 
@@ -253,7 +246,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onDrawerOpened(final View drawerView) {
                 lastService = ServiceHelper.getSelectedServiceId(MainActivity.this);
-                updateProfileHeader();
+                profileHeader.refresh();
             }
 
             @Override
@@ -403,103 +396,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupDrawerHeader() {
         drawerHeaderBinding.drawerHeaderActionButton.setOnClickListener(view -> toggleServices());
-
-        getSupportFragmentManager().setFragmentResultListener(
-                TournesolLoginDialog.REQUEST_KEY, this, (requestKey, result) -> {
-                    updateProfileHeader();
-                    notifyCompareAuthChanged();
-                });
-
-        drawerHeaderBinding.drawerHeaderLoginButton.setOnClickListener(view -> {
-            new TournesolLoginDialog().show(getSupportFragmentManager(), null);
-        });
-
-        drawerHeaderBinding.drawerHeaderRegisterButton.setOnClickListener(view -> {
-            ShareUtils.openUrlInBrowser(this, CompareConstantsKt.REGISTER_URL);
-        });
-
-        drawerHeaderBinding.drawerHeaderSeeHistoryButton.setOnClickListener(view -> {
-            CompareHistoryActivity.start(this);
-        });
-
-        drawerHeaderBinding.drawerHeaderLogoutButton.setOnClickListener(view -> {
-            TournesolAuthManager.INSTANCE.clearAuthState(this);
-            updateProfileHeader();
-            notifyCompareAuthChanged();
-        });
-
-        updateProfileHeader();
-    }
-
-    private void updateProfileHeader() {
-        if (profileHeaderDisposable != null) {
-            profileHeaderDisposable.dispose();
-        }
-        profileHeaderDisposable = TournesolAuthManager.INSTANCE.loadProfile(this)
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::renderProfileHeader,
-                        throwable -> Log.e(TAG, "Could not load Tournesol profile", throwable));
-    }
-
-    private void renderProfileHeader(final TournesolProfile profile) {
-        final String username = profile.getUsername();
-        if (username != null) {
-            final String greeting = getString(R.string.tournesol_hi_greeting) + " ";
-            final android.text.SpannableStringBuilder ssb =
-                    new android.text.SpannableStringBuilder();
-            ssb.append(greeting);
-            final int nameStart = ssb.length();
-            ssb.append(username);
-            ssb.append("  "); // space before icon
-            ssb.setSpan(new android.text.style.TypefaceSpan("sans-serif-medium"),
-                    nameStart, nameStart + username.length(),
-                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            final int textSizePx = (int) drawerHeaderBinding.drawerHeaderProfileUsername
-                    .getTextSize();
-            final android.graphics.drawable.Drawable logo =
-                    androidx.core.content.ContextCompat.getDrawable(this, R.drawable.logo_small);
-            if (logo != null) {
-                logo.setBounds(0, 0, textSizePx, textSizePx);
-                final android.text.style.ImageSpan logoSpan =
-                        new android.text.style.ImageSpan(logo,
-                                android.text.style.ImageSpan.ALIGN_CENTER);
-                final int iconPos = ssb.length() - 1;
-                ssb.setSpan(logoSpan, iconPos, ssb.length(),
-                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
-            final Integer comparisonCount = profile.getComparisonCount();
-            if (comparisonCount != null) {
-                ssb.append(" ");
-                final int countStart = ssb.length();
-                ssb.append(String.valueOf(comparisonCount));
-                ssb.setSpan(new android.text.style.ForegroundColorSpan(0x99FFFFFF),
-                        countStart, ssb.length(),
-                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                ssb.setSpan(new android.text.style.RelativeSizeSpan(0.85f),
-                        countStart, ssb.length(),
-                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
-            drawerHeaderBinding.drawerHeaderProfileUsername.setText(ssb);
-            drawerHeaderBinding.drawerHeaderProfileUsername.setVisibility(View.VISIBLE);
-            drawerHeaderBinding.drawerHeaderSeeHistoryButton.setVisibility(View.VISIBLE);
-            drawerHeaderBinding.drawerHeaderLogoutButton.setVisibility(View.VISIBLE);
-            drawerHeaderBinding.drawerHeaderLoginButton.setVisibility(View.GONE);
-            drawerHeaderBinding.drawerHeaderRegisterButton.setVisibility(View.GONE);
-        } else {
-            drawerHeaderBinding.drawerHeaderProfileUsername.setVisibility(View.GONE);
-            drawerHeaderBinding.drawerHeaderSeeHistoryButton.setVisibility(View.GONE);
-            drawerHeaderBinding.drawerHeaderLogoutButton.setVisibility(View.GONE);
-            drawerHeaderBinding.drawerHeaderLoginButton.setVisibility(View.VISIBLE);
-            drawerHeaderBinding.drawerHeaderRegisterButton.setVisibility(View.VISIBLE);
-        }
-    }
-
-    private void notifyCompareAuthChanged() {
-        final Fragment fragment = getSupportFragmentManager()
-                .findFragmentById(R.id.fragment_holder);
-        if (fragment instanceof MainFragment) {
-            ((MainFragment) fragment).notifyAuthChanged();
-        }
+        profileHeader = new DrawerProfileHeader(this, drawerHeaderBinding);
     }
 
     private void toggleServices() {
@@ -591,8 +488,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (profileHeaderDisposable != null) {
-            profileHeaderDisposable.dispose();
+        if (profileHeader != null) {
+            profileHeader.dispose();
         }
         if (!isChangingConfigurations()) {
             StateSaver.clearStateFiles();
