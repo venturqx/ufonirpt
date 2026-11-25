@@ -106,12 +106,11 @@ import org.schabi.newpipe.player.playqueue.PlayQueue
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import org.schabi.newpipe.player.ui.MainPlayerUi
 import org.schabi.newpipe.player.ui.VideoPlayerUi
-import org.schabi.newpipe.settings.tabs.TabsJsonHelper
-import org.schabi.newpipe.tournesol.TournesolHelper
-import org.schabi.newpipe.tournesol.TournesolScoreCache
 import org.schabi.newpipe.tournesol.ui.TournesolFragment
 import org.schabi.newpipe.tournesol.ui.detail.CompareAppBar
+import org.schabi.newpipe.tournesol.ui.detail.DetailTabs
 import org.schabi.newpipe.tournesol.ui.detail.RateLaterButtons
+import org.schabi.newpipe.tournesol.ui.detail.ScoreBadge
 import org.schabi.newpipe.tournesol.ui.scores.TournesolScoresFragment
 import org.schabi.newpipe.util.DependentPreferenceHelper
 import org.schabi.newpipe.util.DeviceUtils
@@ -197,11 +196,7 @@ class VideoDetailFragment :
                 showDescription = sharedPreferences.getBoolean(key, true)
                 tabSettingsChanged = true
             } else if (getString(R.string.default_tab_key) == key) {
-                val defaultTabValue = sharedPreferences.getString(
-                    key,
-                    TabsJsonHelper.DEFAULT_TAB_VALUE
-                )
-                isTournesolTab = "TOURNESOL" == defaultTabValue
+                isTournesolTab = DetailTabs.isTournesolDefaultTab(sharedPreferences, key)
                 tabSettingsChanged = true
             }
         }
@@ -289,11 +284,7 @@ class VideoDetailFragment :
         showComments = prefs.getBoolean(getString(R.string.show_comments_key), true)
         showRelatedItems = prefs.getBoolean(getString(R.string.show_next_video_key), true)
         showDescription = prefs.getBoolean(getString(R.string.show_description_key), true)
-        val defaultTabValue = prefs.getString(
-            getString(R.string.default_tab_key),
-            TabsJsonHelper.DEFAULT_TAB_VALUE
-        )
-        isTournesolTab = "TOURNESOL" == defaultTabValue
+        isTournesolTab = DetailTabs.isTournesolDefaultTab(prefs, getString(R.string.default_tab_key))
         selectedTabTag = prefs.getString(getString(R.string.stream_info_selected_tab_key), null)
             ?: COMMENTS_TAB_TAG
         prefs.registerOnSharedPreferenceChangeListener(preferenceChangeListener)
@@ -1005,12 +996,7 @@ class VideoDetailFragment :
             val tab = binding.tabLayout.getTabAt(i)
             if (tab != null) {
                 if (tabIcons[i] == R.drawable.logo_small) {
-                    val logo = AppCompatResources.getDrawable(requireContext(), R.drawable.logo_small)
-                    if (logo != null) {
-                        tab.setIcon(object : android.graphics.drawable.DrawableWrapper(logo) {
-                            override fun setTintList(tint: android.content.res.ColorStateList?) = Unit
-                        })
-                    }
+                    DetailTabs.untintedLogo(requireContext())?.let(tab::setIcon)
                 } else {
                     tab.setIcon(tabIcons[i])
                 }
@@ -1696,17 +1682,7 @@ class VideoDetailFragment :
             binding.detailThumbsDisabledView.visibility = View.GONE
         }
 
-        val cachedEntry = TournesolScoreCache.getEntry(info.originalUrl)
-            ?: TournesolScoreCache.getEntry(info.url)
-        if (cachedEntry != null) {
-            updateTournesolDetailIcon(
-                TournesolHelper.hasInsufficientReason(cachedEntry.unsafeReasons),
-                cachedEntry.score
-            )
-        } else {
-            binding.detailTournesolScoreView?.visibility = View.GONE
-            binding.detailTournesolImgView?.visibility = View.GONE
-        }
+        ScoreBadge.showCached(binding.detailTournesolScoreView, binding.detailTournesolImgView, info)
 
         if (info.duration > 0) {
             binding.detailDurationView.text = Localization.getDurationString(info.duration)
@@ -1774,14 +1750,7 @@ class VideoDetailFragment :
     }
 
     fun updateTournesolDetailIcon(hasInsufficientReason: Boolean, score: Long) {
-        if (hasInsufficientReason) {
-            binding.detailTournesolScoreView?.text = "\uD83C\uDF31 $score"
-            binding.detailTournesolImgView?.visibility = View.GONE
-        } else {
-            binding.detailTournesolScoreView?.text = score.toString()
-            binding.detailTournesolImgView?.visibility = View.VISIBLE
-        }
-        binding.detailTournesolScoreView?.visibility = View.VISIBLE
+        ScoreBadge.show(binding.detailTournesolScoreView, binding.detailTournesolImgView, hasInsufficientReason, score)
     }
 
     private fun displayUploaderAsSubChannel(info: StreamInfo) {
