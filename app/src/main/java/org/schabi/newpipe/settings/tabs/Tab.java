@@ -6,7 +6,6 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.preference.PreferenceManager;
 
 import com.grack.nanojson.JsonObject;
 import com.grack.nanojson.JsonStringWriter;
@@ -517,18 +516,6 @@ public abstract class Tab {
         }
 
         private String getDefaultKioskId(final Context context) {
-            final String recommendationAlgorithmKey = context
-                    .getString(R.string.recommendation_algorithm_key);
-            final String recommendationAlgorithm = PreferenceManager
-                    .getDefaultSharedPreferences(context)
-                    .getString(recommendationAlgorithmKey,
-                            context.getString(R.string.recommendation_algorithm_youtube));
-
-            if (recommendationAlgorithm != null && !recommendationAlgorithm.isEmpty()
-                    && !recommendationAlgorithm.equals("youtube")) {
-                return recommendationAlgorithm;
-            }
-
             final int kioskServiceId = ServiceHelper.getSelectedServiceId(context);
 
             String kioskId = "";

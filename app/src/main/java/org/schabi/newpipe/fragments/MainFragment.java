@@ -66,8 +66,6 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
     private boolean mainTabsPositionBottom;
     private String mainTabsPositionKey;
     private String defaultTabKey;
-    private String recommendationAlgorithmKey;
-    private String currentRecommendationAlgorithm;
 
     /*//////////////////////////////////////////////////////////////////////////
     // Fragment's LifeCycle
@@ -96,9 +94,6 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         mainTabsPositionKey = getString(R.string.main_tabs_position_key);
         mainTabsPositionBottom = prefs.getBoolean(mainTabsPositionKey, false);
         defaultTabKey = getString(R.string.default_tab_key);
-        recommendationAlgorithmKey = getString(R.string.recommendation_algorithm_key);
-        currentRecommendationAlgorithm = prefs.getString(recommendationAlgorithmKey,
-                getString(R.string.recommendation_algorithm_youtube));
     }
 
     @Override
@@ -138,13 +133,6 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         if (mainTabsPositionBottom != newMainTabsPosition) {
             mainTabsPositionBottom = newMainTabsPosition;
             updateTabLayoutPosition();
-        }
-
-        final String newRecommendationAlgorithm = prefs.getString(recommendationAlgorithmKey,
-                getString(R.string.recommendation_algorithm_youtube));
-        if (!currentRecommendationAlgorithm.equals(newRecommendationAlgorithm)) {
-            currentRecommendationAlgorithm = newRecommendationAlgorithm;
-            setupTabs(false);
         }
     }
 

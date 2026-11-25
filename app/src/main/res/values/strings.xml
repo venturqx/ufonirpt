@@ -402,8 +402,6 @@
     <string name="history_sort_date">Date</string>
     <string name="history_sort_views">Views</string>
     <!-- Content -->
-    <string name="recommendation_algorithm_key">recommendation_algorithm_key</string>
-    <string name="recommendation_algorithm_youtube">YouTube</string>
     <string name="recommendation_algorithm_tournesol">Tournesol</string>
     <string name="main_page_content">Content of main page</string>
     <string name="main_page_content_summary">What tabs are shown on the main page</string>
