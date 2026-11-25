@@ -1,4 +1,4 @@
-package org.schabi.newpipe.info_list.holder
+package org.schabi.newpipe.tournesol.ui.list
 
 internal sealed interface DetailSegment {
     data class Score(val value: Long, val insufficient: Boolean) : DetailSegment

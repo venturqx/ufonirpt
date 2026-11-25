@@ -1,4 +1,4 @@
-package org.schabi.newpipe.info_list.holder
+package org.schabi.newpipe.tournesol.ui.list
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
