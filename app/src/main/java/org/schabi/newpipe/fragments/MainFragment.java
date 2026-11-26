@@ -39,8 +39,8 @@ import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.local.playlist.LocalPlaylistFragment;
+import org.schabi.newpipe.settings.tabs.DefaultTabs;
 import org.schabi.newpipe.settings.tabs.Tab;
-import org.schabi.newpipe.settings.tabs.TabsJsonHelper;
 import org.schabi.newpipe.settings.tabs.TabsManager;
 import org.schabi.newpipe.tournesol.ui.compare.CompareFragment;
 import org.schabi.newpipe.util.NavigationHelper;
@@ -217,8 +217,8 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             return;
         }
 
-        final Tab.Type type = TabsJsonHelper.selectableTypeFrom(
-                prefs.getString(defaultTabKey, TabsJsonHelper.DEFAULT_TAB_VALUE));
+        final Tab.Type type = DefaultTabs.selectableTypeFrom(
+                prefs.getString(defaultTabKey, DefaultTabs.DEFAULT_TAB_VALUE));
 
         if (type == null) {
             updateTitleForTab(binding.pager.getCurrentItem());

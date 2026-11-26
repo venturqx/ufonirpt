@@ -47,7 +47,7 @@ public final class TabsManager {
     }
 
     public List<Tab> getDefaultTabs() {
-        return TabsJsonHelper.getDefaultTabs(context);
+        return DefaultTabs.forContext(context);
     }
 
     /*//////////////////////////////////////////////////////////////////////////
