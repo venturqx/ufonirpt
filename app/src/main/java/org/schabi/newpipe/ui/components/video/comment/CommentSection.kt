@@ -1,6 +1,9 @@
 package org.schabi.newpipe.ui.components.video.comment
 
+import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,10 +20,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.LoadState
@@ -40,6 +45,7 @@ import org.schabi.newpipe.ui.components.common.LoadingIndicator
 import org.schabi.newpipe.ui.emptystate.EmptyStateComposable
 import org.schabi.newpipe.ui.emptystate.EmptyStateSpec
 import org.schabi.newpipe.ui.theme.AppTheme
+import org.schabi.newpipe.util.external_communication.ShareUtils
 import org.schabi.newpipe.viewmodels.CommentsViewModel
 import org.schabi.newpipe.viewmodels.util.Resource
 
@@ -64,6 +70,7 @@ private fun CommentSection(
     val comments = commentsFlow.collectAsLazyPagingItems()
     val nestedScrollInterop = rememberNestedScrollInteropConnection()
     val state = rememberLazyListState()
+    val context = LocalContext.current
 
     LazyColumnThemedScrollbar(state = state) {
         LazyColumn(
@@ -106,6 +113,7 @@ private fun CommentSection(
                             item {
                                 Text(
                                     modifier = Modifier
+                                        .clickable { openInYouTubeApp(context, commentInfo.url) }
                                         .padding(start = 12.dp, end = 12.dp, bottom = 4.dp),
                                     text = pluralStringResource(R.plurals.comments, count, count),
                                     maxLines = 1,
@@ -215,6 +223,15 @@ private fun CommentSection(
                 }
             }
         }
+    }
+}
+
+private fun openInYouTubeApp(context: Context, url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+        .setPackage("com.google.android.youtube")
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (!ShareUtils.tryOpenIntentInApp(context, intent)) {
+        ShareUtils.openUrlInBrowser(context, url)
     }
 }
 

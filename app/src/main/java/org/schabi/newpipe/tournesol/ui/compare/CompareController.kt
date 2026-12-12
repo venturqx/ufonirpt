@@ -43,7 +43,7 @@ internal class CompareController(
         state.currentEntry = video?.let { buildCurrentEntry(it, OffsetDateTime.now()) }
     }
 
-    fun start(signedOut: Observable<Unit>, history: Flowable<List<StreamHistoryEntry>>?) {
+    fun start(signedOut: Observable<Unit>, history: Flowable<out List<StreamHistoryEntry>>?) {
         if (started) {
             return
         }
