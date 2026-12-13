@@ -247,4 +247,5 @@
     <string name="manifesto_note3">Several studies report electoral process manipulations in Romania in 2024 on TikTok, which led to the cancellation and postponement of the presidential election. These cases of foreign interference echo many others on the same subject, as in the case of Cambridge Analytica in 2015 and 2016.</string>
     <string name="manifesto_note4">Over-optimization of engagement has very dangerous implications for amplifying affective polarization and disinformation [Twitter and Tear Gas 2017, The Hype Machine 2021, Toxic Data 2022].</string>
     <string name="manifesto_note5">The United Nations and Amnesty International accuse Facebook of knowingly contributing to genocides, particularly the genocide of Rohingyas in Burma, by promoting hate speech against minorities.</string>
+    <string name="chrono_fair" translatable="false">ChronoFair</string>
 </resources>

@@ -69,7 +69,8 @@ class FeedGroupCarouselItem(
 
         val context = viewBinding.root.context
         carouselLayoutManager = if (listViewMode) {
-            LinearLayoutManager(context)
+            carouselAdapter.spanCount = 2
+            GridLayoutManager(context, 2).apply { spanSizeLookup = carouselAdapter.spanSizeLookup }
         } else {
             GridLayoutManager(context, getGridSpanCount(context, DeviceUtils.dpToPx(112, context)))
         }

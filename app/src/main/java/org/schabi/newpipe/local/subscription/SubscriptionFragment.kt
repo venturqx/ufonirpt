@@ -46,6 +46,7 @@ import org.schabi.newpipe.local.subscription.item.FeedGroupCarouselItem
 import org.schabi.newpipe.local.subscription.item.GroupsHeader
 import org.schabi.newpipe.local.subscription.item.Header
 import org.schabi.newpipe.local.subscription.item.ImportSubscriptionsHintPlaceholderItem
+import org.schabi.newpipe.tournesol.ui.feed.ChronoFairCardItem
 import org.schabi.newpipe.ui.emptystate.setEmptyStateComposable
 import org.schabi.newpipe.util.NavigationHelper
 import org.schabi.newpipe.util.OnClickGesture
@@ -226,6 +227,8 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
                     is FeedGroupCardGridItem ->
                         NavigationHelper.openFeedFragment(fm, item.groupId, item.name)
 
+                    is ChronoFairCardItem -> item.open(fm)
+
                     is FeedGroupAddNewItem ->
                         FeedGroupDialog.newInstance().show(fm, null)
 
@@ -399,6 +402,7 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
                     add(FeedGroupAddNewGridItem())
                     add(FeedGroupCardGridItem(GROUP_ALL_ID, getString(R.string.all), FeedGroupIcon.WHATS_NEW))
                 }
+                add(ChronoFairCardItem(getString(R.string.chrono_fair), listViewMode))
                 addAll(groups)
             }
         }

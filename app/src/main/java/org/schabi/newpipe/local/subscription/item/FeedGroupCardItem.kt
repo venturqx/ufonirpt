@@ -23,6 +23,8 @@ data class FeedGroupCardItem(
 
     override fun getLayout(): Int = R.layout.feed_group_card_item
 
+    override fun getSpanSize(spanCount: Int, position: Int): Int = if (groupId == FeedGroupEntity.GROUP_ALL_ID) 1 else spanCount
+
     override fun bind(viewBinding: FeedGroupCardItemBinding, position: Int) {
         viewBinding.title.text = name
         viewBinding.icon.setImageResource(icon.getDrawableRes())
