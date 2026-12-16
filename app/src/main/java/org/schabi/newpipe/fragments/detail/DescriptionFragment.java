@@ -40,6 +40,18 @@ public class DescriptionFragment extends BaseDescriptionFragment {
         return StreamInfoDescription.descriptionOf(streamInfo);
     }
 
+    @Nullable
+    @Override
+    protected Runnable getTimestampClickAction() {
+        return () -> {
+            final VideoDetailFragment parent =
+                    (VideoDetailFragment) getParentFragment();
+            if (parent != null) {
+                parent.scrollToTop();
+            }
+        };
+    }
+
     @NonNull
     @Override
     protected StreamingService getService() {

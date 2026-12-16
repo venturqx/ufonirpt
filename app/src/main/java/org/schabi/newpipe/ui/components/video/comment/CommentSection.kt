@@ -17,6 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -36,6 +38,7 @@ import kotlinx.coroutines.flow.flowOf
 import org.schabi.newpipe.R
 import org.schabi.newpipe.error.ErrorInfo
 import org.schabi.newpipe.error.UserAction
+import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.Page
 import org.schabi.newpipe.extractor.comments.CommentsInfoItem
 import org.schabi.newpipe.extractor.stream.Description
@@ -46,31 +49,46 @@ import org.schabi.newpipe.ui.emptystate.EmptyStateComposable
 import org.schabi.newpipe.ui.emptystate.EmptyStateSpec
 import org.schabi.newpipe.ui.theme.AppTheme
 import org.schabi.newpipe.util.external_communication.ShareUtils
+import org.schabi.newpipe.util.text.InternalUrlsHandler
 import org.schabi.newpipe.viewmodels.CommentsViewModel
 import org.schabi.newpipe.viewmodels.util.Resource
 
 @Composable
 fun CommentSection(
     url: String? = null,
-    commentsViewModel: CommentsViewModel = viewModel()
+    commentsViewModel: CommentsViewModel = viewModel(),
+    onScrollToPlayer: () -> Unit = {}
 ) {
     LaunchedEffect(url) {
         commentsViewModel.setUrl(url)
     }
     val state by commentsViewModel.uiState.collectAsStateWithLifecycle()
-    CommentSection(state, commentsViewModel.comments, commentsViewModel::retry)
+    CommentSection(state, commentsViewModel.comments, commentsViewModel::retry, onScrollToPlayer)
 }
 
 @Composable
 private fun CommentSection(
     uiState: Resource<CommentInfo>,
     commentsFlow: Flow<PagingData<CommentsInfoItem>>,
-    onRetry: () -> Unit = {}
+    onRetry: () -> Unit = {},
+    onScrollToPlayer: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val commentInfo = (uiState as? Resource.Success)?.data
+    val onScrollToPlayerState = rememberUpdatedState(onScrollToPlayer)
+    val onTimestampClick: ((Int) -> Unit)? = remember(commentInfo?.serviceId, commentInfo?.url) {
+        if (commentInfo == null) return@remember null
+        runCatching { NewPipe.getService(commentInfo.serviceId) }.getOrNull()
+            ?.let { service ->
+                { seconds: Int ->
+                    InternalUrlsHandler.playAtTimestamp(context, commentInfo.url, service, seconds)
+                    onScrollToPlayerState.value()
+                }
+            }
+    }
     val comments = commentsFlow.collectAsLazyPagingItems()
     val nestedScrollInterop = rememberNestedScrollInteropConnection()
     val state = rememberLazyListState()
-    val context = LocalContext.current
 
     LazyColumnThemedScrollbar(state = state) {
         LazyColumn(
@@ -87,10 +105,9 @@ private fun CommentSection(
                 }
 
                 is Resource.Success -> {
-                    val commentInfo = uiState.data
-                    val count = commentInfo.commentCount
+                    val count = uiState.data.commentCount
 
-                    if (commentInfo.isCommentsDisabled) {
+                    if (uiState.data.isCommentsDisabled) {
                         item {
                             EmptyStateComposable(
                                 spec = EmptyStateSpec.DisabledComments,
@@ -113,7 +130,7 @@ private fun CommentSection(
                             item {
                                 Text(
                                     modifier = Modifier
-                                        .clickable { openInYouTubeApp(context, commentInfo.url) }
+                                        .clickable { openInYouTubeApp(context, uiState.data.url) }
                                         .padding(start = 12.dp, end = 12.dp, bottom = 4.dp),
                                     text = pluralStringResource(R.plurals.comments, count, count),
                                     maxLines = 1,
@@ -161,40 +178,42 @@ private fun CommentSection(
                                         )
                                     }
                                 } else {
-                                    items(comments.itemCount) {
-                                        Comment(comment = comments[it]!!) {}
-                                    }
-                                }
-
-                                // handle append (next page) errors
-                                when (comments.loadState.append) {
-                                    is LoadState.Error -> {
-                                        item {
-                                            ErrorPanel(
-                                                errorInfo = ErrorInfo(
-                                                    throwable = (comments.loadState.append as LoadState.Error).error,
-                                                    userAction = UserAction.REQUESTED_COMMENTS,
-                                                    request = "comments"
-                                                ),
-                                                onRetry = { comments.retry() },
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
+                                    items(comments.itemCount) { index ->
+                                        comments[index]?.let { comment ->
+                                            Comment(comment = comment, onTimestampClick = onTimestampClick)
                                         }
                                     }
 
-                                    // show loading indicator while appending
-                                    is LoadState.Loading -> {
-                                        item {
-                                            LoadingIndicator(
-                                                modifier = Modifier.padding(
-                                                    top = 8.dp,
-                                                    bottom = 8.dp
+                                    // handle append (next page) errors
+                                    when (comments.loadState.append) {
+                                        is LoadState.Error -> {
+                                            item {
+                                                ErrorPanel(
+                                                    errorInfo = ErrorInfo(
+                                                        throwable = (comments.loadState.append as LoadState.Error).error,
+                                                        userAction = UserAction.REQUESTED_COMMENTS,
+                                                        request = "comments"
+                                                    ),
+                                                    onRetry = { comments.retry() },
+                                                    modifier = Modifier.fillMaxWidth()
                                                 )
-                                            )
+                                            }
                                         }
-                                    }
 
-                                    else -> {}
+                                        // show loading indicator while appending
+                                        is LoadState.Loading -> {
+                                            item {
+                                                LoadingIndicator(
+                                                    modifier = Modifier.padding(
+                                                        top = 8.dp,
+                                                        bottom = 8.dp
+                                                    )
+                                                )
+                                            }
+                                        }
+
+                                        else -> {}
+                                    }
                                 }
                             }
                         }
