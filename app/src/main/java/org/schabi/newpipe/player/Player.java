@@ -79,6 +79,7 @@ import com.google.android.exoplayer2.text.CueGroup;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
+import com.google.android.exoplayer2.upstream.HttpDataSource;
 import com.google.android.exoplayer2.video.VideoSize;
 
 import org.schabi.newpipe.MainActivity;
@@ -120,6 +121,7 @@ import org.schabi.newpipe.player.ui.PopupPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.ExtractorHelper;
+import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.ListHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.SerializedCache;
@@ -185,6 +187,7 @@ public final class Player implements PlaybackListener, Listener {
     //////////////////////////////////////////////////////////////////////////*/
 
     public static final int RENDERER_UNAVAILABLE = -1;
+    private static final int MAX_FORBIDDEN_STREAM_RELOADS = 3;
 
     /*//////////////////////////////////////////////////////////////////////////
     // Playback
@@ -201,6 +204,9 @@ public final class Player implements PlaybackListener, Listener {
 
     @Nullable
     private PlayQueueItem currentItem;
+    @Nullable
+    private PlayQueueItem forbiddenStreamItem;
+    private int forbiddenStreamReloads = 0;
     @Nullable
     private MediaItemTag currentMetadata;
     @Nullable
@@ -1599,8 +1605,12 @@ public final class Player implements PlaybackListener, Listener {
                 // switching to the buffering state
                 onBuffering();
                 break;
-            case ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
             case ERROR_CODE_IO_BAD_HTTP_STATUS:
+                if (reloadForbiddenYoutubeStream(error)) {
+                    isCatchableException = true;
+                    break;
+                }
+            case ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
             case ERROR_CODE_IO_FILE_NOT_FOUND:
             case ERROR_CODE_IO_NO_PERMISSION:
             case ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED:
@@ -1636,6 +1646,35 @@ public final class Player implements PlaybackListener, Listener {
         if (fragmentListener != null) {
             fragmentListener.onPlayerError(error, isCatchableException);
         }
+    }
+
+    private boolean reloadForbiddenYoutubeStream(@NonNull final PlaybackException error) {
+        if (!(error.getCause() instanceof HttpDataSource.InvalidResponseCodeException)
+                || ((HttpDataSource.InvalidResponseCodeException) error.getCause())
+                        .responseCode != 403
+                || exoPlayerIsNull() || playQueue == null) {
+            return false;
+        }
+
+        final PlayQueueItem item = playQueue.getItem();
+        if (item == null || item.getServiceId() != YouTube.getServiceId()) {
+            return false;
+        }
+
+        if (forbiddenStreamItem != item) {
+            forbiddenStreamItem = item;
+            forbiddenStreamReloads = 0;
+        }
+        if (forbiddenStreamReloads >= MAX_FORBIDDEN_STREAM_RELOADS) {
+            return false;
+        }
+        forbiddenStreamReloads++;
+
+        InfoCache.getInstance().removeInfo(item.getServiceId(), item.getUrl(),
+                InfoCache.Type.STREAM);
+        setRecovery();
+        reloadPlayQueueManager();
+        return true;
     }
 
     private void createErrorNotification(@NonNull final PlaybackException error) {
